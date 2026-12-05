@@ -56,6 +56,8 @@ if (Capacitor.isNativePlatform()) {
     // ongoing countdown notification: state is 'run', 'pause' or 'off'
     timer(o) { try { return NcNative.timer(o).catch(() => {}); } catch (e) {} },
     chat(o) { try { return NcNative.chat(o).catch(() => {}); } catch (e) {} },
+    async liveStatus() { try { return await NcNative.liveStatus(); } catch (e) { return { supported: false, allowed: false }; } },
+    openLiveSettings() { try { return NcNative.openLiveSettings().catch(() => {}); } catch (e) {} },
     clearChat() { try { return NcNative.clearChat().catch(() => {}); } catch (e) {} },
     vibrate(ms) { try { Haptics.vibrate({ duration: ms }); } catch (e) {} },
     async saveFile(name, text) {

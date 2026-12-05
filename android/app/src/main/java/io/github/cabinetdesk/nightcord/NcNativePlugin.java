@@ -11,6 +11,8 @@ import android.graphics.BitmapShader;
 import android.graphics.Canvas;
 import android.graphics.Paint;
 import android.graphics.Shader;
+import android.os.Build;
+import android.provider.Settings;
 import androidx.core.app.NotificationCompat;
 import androidx.core.app.NotificationManagerCompat;
 import androidx.core.app.Person;
@@ -108,6 +110,42 @@ public class NcNativePlugin extends Plugin {
             }
         } catch (SecurityException e) {
             // notifications not allowed; nothing to do
+        }
+        call.resolve();
+    }
+
+    /** Whether Android lets this app show its timer as a Live Update (status bar pill, Now Bar). */
+    @PluginMethod
+    public void liveStatus(PluginCall call) {
+        com.getcapacitor.JSObject o = new com.getcapacitor.JSObject();
+        boolean supported = Build.VERSION.SDK_INT >= 36;
+        o.put("supported", supported);
+        boolean allowed = false;
+        if (supported) {
+            try {
+                NotificationManager nm = (NotificationManager) getContext().getSystemService(Context.NOTIFICATION_SERVICE);
+                allowed = nm.canPostPromotedNotifications();
+            } catch (Throwable ignored) {
+            }
+        }
+        o.put("allowed", allowed);
+        call.resolve(o);
+    }
+
+    @PluginMethod
+    public void openLiveSettings(PluginCall call) {
+        Context ctx = getContext();
+        String pkg = ctx.getPackageName();
+        Intent i = new Intent(Build.VERSION.SDK_INT >= 36 ? "android.settings.APP_NOTIFICATION_PROMOTION_SETTINGS" : Settings.ACTION_APP_NOTIFICATION_SETTINGS)
+            .putExtra(Settings.EXTRA_APP_PACKAGE, pkg)
+            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+        try {
+            ctx.startActivity(i);
+        } catch (Exception e) {
+            try {
+                ctx.startActivity(new Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(Settings.EXTRA_APP_PACKAGE, pkg).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
+            } catch (Exception ignored) {
+            }
         }
         call.resolve();
     }

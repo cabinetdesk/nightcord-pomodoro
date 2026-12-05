@@ -18,10 +18,14 @@
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Zen Kaku Gothic New",system-ui,sans-serif;overflow-x:clip}
 button,input,select{font:inherit;color:inherit}
 :focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+[hidden]{display:none!important}
 html.native *{-webkit-tap-highlight-color:transparent}
 html.native :focus,html.native :focus-visible{outline:none!important}
 html.native body{padding:max(env(safe-area-inset-top),var(--safe-area-inset-top,0px)) max(env(safe-area-inset-right),var(--safe-area-inset-right,0px)) max(env(safe-area-inset-bottom),var(--safe-area-inset-bottom,0px)) max(env(safe-area-inset-left),var(--safe-area-inset-left,0px))}
-#upd{display:flex;gap:12px;align-items:center;justify-content:space-between;background:var(--act);border:1px solid var(--line);border-radius:10px;padding:10px 14px;margin:0 auto 10px;max-width:1240px;font-size:14px}
+#upd{position:fixed;z-index:80;top:calc(max(env(safe-area-inset-top),var(--safe-area-inset-top,0px)) + 10px);left:10px;right:10px;margin:0 auto;max-width:520px;display:flex;gap:10px;align-items:center;background:var(--act);border:1px solid var(--line);border-radius:12px;padding:8px 8px 8px 14px;font-size:14px;box-shadow:0 10px 30px #0008;animation:pop .3s ease-out}
+#upd span{flex:1;min-width:0}
+#upd .btn{min-height:38px;padding:0 14px;flex:none}
+#upd .x{border:0;background:none;color:var(--mute);width:36px;height:36px;border-radius:8px;cursor:pointer;font-size:16px;flex:none}
 #upd[hidden]{display:none}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
@@ -288,6 +292,7 @@ form.add input{flex:1;height:46px;border-radius:10px;border:1px solid var(--line
  form.send{margin:4px 10px 10px}
  .atpop{margin:0 10px 6px}
  .pane{padding:16px}
+ #upd{top:calc(max(env(safe-area-inset-top),var(--safe-area-inset-top,0px)) + 62px)}
 }
 </style>
    <section class="view pane" id="v-tasks" hidden aria-label="Tasks">
@@ -316,6 +321,7 @@ form.add input{flex:1;height:46px;border-radius:10px;border:1px solid var(--line
      <div class="row"><label for="s-sched">Members come and go (school, etc.)</label><input class="sw" id="s-sched" type="checkbox"></div>
      <div class="row"><label for="s-schedb">Buddy follows the schedule in "Just my buddy"</label><input class="sw" id="s-schedb" type="checkbox"></div>
      <div class="row app-only" hidden><label for="s-notif">Phone notifications</label><select id="s-notif"><option value="all">Timer and messages</option><option value="timer">Timer only</option><option value="off">Off</option></select></div>
+     <div class="row app-only" hidden id="live-row"><label>Live timer <small style="color:var(--dim)">(status bar pill, Now Bar)</small><br><small id="live-st" style="color:var(--dim)"></small></label><button class="btn" id="live-open" type="button">Settings</button></div>
      <div class="row app-only" hidden><label for="s-vib">Vibration</label><select id="s-vib"><option value="short">Short</option><option value="medium">Medium</option><option value="long">Long</option><option value="off">Off</option></select></div>
      <div class="row web-only"><label for="s-wnotif">Notifications when a session ends</label><input class="sw" id="s-wnotif" type="checkbox"></div>
      <div class="row"><label for="s-auto">Auto-start next session</label><input class="sw" id="s-auto" type="checkbox"></div>
@@ -1553,10 +1559,11 @@ if(window.NC){document.querySelectorAll('.app-only').forEach(e=>e.hidden=false);
  $('s-notif').value=S.notif;$('s-notif').onchange=e=>{S.notif=e.target.value;save();if(S.notif!=='off')NC.permit();if(running){ncDisarm();ncArm()}draw()};
  $('s-vib').value=S.vib;$('s-vib').onchange=e=>{S.vib=e.target.value;save();ncBuzz()};
  $('go').addEventListener('click',()=>{if(S.notif!=='off'&&!store.get('permAsked',false)){store.set('permAsked',true);NC.permit()}});
- const showUpd=u=>{let b=$('upd');if(!b){b=document.createElement('div');b.id='upd';document.querySelector('.wrap').prepend(b)}
-  b.innerHTML='<span>A new version (v'+esc(u.version)+') is ready.</span><button class="btn" type="button">Update</button>';b.hidden=false;
-  b.querySelector('button').onclick=()=>NC.open(u.url)};
- const chk=async manual=>{if(manual)$('nc-updmsg').textContent='Checking...';const u=await NC.checkUpdate();if(u){showUpd(u);if(manual)$('nc-updmsg').textContent='Update found.'}else if(manual)$('nc-updmsg').textContent='Youre on the newest version.'};
+ const showUpd=u=>{let b=$('upd');if(store.get('updSkip','')===u.version&&!u.manual)return;if(!b){b=document.createElement('div');b.id='upd';b.setAttribute('role','status');document.body.appendChild(b)}
+  b.innerHTML='<span>A new version (v'+esc(u.version)+') is ready.</span><button class="btn main" type="button">Update</button><button class="x" type="button" aria-label="Not now">✕</button>';b.hidden=false;
+  b.querySelector('.btn').onclick=()=>{NC.open(u.url);b.hidden=true};b.querySelector('.x').onclick=()=>{b.hidden=true;store.set('updSkip',u.version)}};
+ const chk=async manual=>{if(manual)$('nc-updmsg').textContent='Checking...';const u=await NC.checkUpdate();if(u){u.manual=manual;showUpd(u);if(manual)$('nc-updmsg').textContent='Update found.'}else if(manual)$('nc-updmsg').textContent='Youre on the newest version.'};
+ const liveChk=async()=>{const r=await NC.liveStatus();if(!r||!r.supported){$('live-row').hidden=true;return}$('live-st').textContent=r.allowed?'Allowed':'Turned off for this app';};liveChk();$('live-open').onclick=()=>NC.openLiveSettings();document.addEventListener('visibilitychange',()=>{if(!document.hidden)liveChk()});
  $('nc-upd').onclick=()=>chk(true);setTimeout(()=>chk(false),4000);setInterval(()=>chk(false),6*36e5)}
 }
 
