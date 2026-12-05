@@ -100,6 +100,7 @@ public class NcNativePlugin extends Plugin {
             .setContentText(text)
             .setStyle(style)
             .setCategory(NotificationCompat.CATEGORY_MESSAGE)
+            .setSilent(Boolean.TRUE.equals(call.getBoolean("silent", false)))
             .setAutoCancel(true)
             .setContentIntent(pi);
         Bitmap av = avatar(ctx, avatarPath);
@@ -147,6 +148,17 @@ public class NcNativePlugin extends Plugin {
             } catch (Exception ignored) {
             }
         }
+        call.resolve();
+    }
+
+    /** Keep the screen on while the app is open ("always on" button). */
+    @PluginMethod
+    public void keepAwake(PluginCall call) {
+        boolean on = Boolean.TRUE.equals(call.getBoolean("on", false));
+        getActivity().runOnUiThread(() -> {
+            if (on) getActivity().getWindow().addFlags(android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+            else getActivity().getWindow().clearFlags(android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+        });
         call.resolve();
     }
 

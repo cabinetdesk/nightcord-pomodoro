@@ -58,6 +58,7 @@ if (Capacitor.isNativePlatform()) {
     chat(o) { try { return NcNative.chat(o).catch(() => {}); } catch (e) {} },
     async liveStatus() { try { return await NcNative.liveStatus(); } catch (e) { return { supported: false, allowed: false }; } },
     openLiveSettings() { try { return NcNative.openLiveSettings().catch(() => {}); } catch (e) {} },
+    keepAwake(on) { try { return NcNative.keepAwake({ on }).catch(() => {}); } catch (e) {} },
     clearChat() { try { return NcNative.clearChat().catch(() => {}); } catch (e) {} },
     vibrate(ms) { try { Haptics.vibrate({ duration: ms }); } catch (e) {} },
     async saveFile(name, text) {
