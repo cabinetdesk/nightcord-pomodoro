@@ -1566,7 +1566,7 @@ paintU();setInterval(paintU,1000);
 
 /* deafen and keep-awake */
 function paintDeaf(){const b=$('u-deaf');b.setAttribute('aria-pressed',!!S.deaf);b.setAttribute('aria-label',S.deaf?'Undeafen':'Deafen');b.title=S.deaf?'Undeafen':'Deafen'}
-$('u-deaf').onclick=()=>{S.deaf=!S.deaf;save();paintDeaf();ensureAudio();if(ac){OUT();if(amb&&amb.g)updAmb()}};paintDeaf();
+$('u-deaf').onclick=()=>{S.deaf=!S.deaf;save();paintDeaf();ensureAudio();if(ac){OUT();if(amb&&amb.g)updAmb()}if(typeof ncOngoing==='function')ncOngoing()};paintDeaf();
 let wl=null;
 async function holdAwake(){if(window.NC&&NC.keepAwake){NC.keepAwake(!!S.awake);return}
  try{if(S.awake&&!document.hidden&&!wl&&'wakeLock' in navigator){wl=await navigator.wakeLock.request('screen');wl.addEventListener('release',()=>{wl=null})}else if(!S.awake&&wl){const w=wl;wl=null;await w.release()}}catch(e){}}
@@ -1605,11 +1605,11 @@ function ncChat(k,txt){if(!window.NC||!NC.chat||S.notif!=='all'||!ncAway()||!NCA
 var ncKey='',ncOffT=null;
 function ncOngoing(){if(!window.NC||!NC.timer)return;const lab=mode==='focus'?'Focus time · session '+(done%S.every+1)+' of '+S.every:mode==='short'?'Short break':'Long break';
  const st=S.notif==='off'?'off':running?'run':(left>0.5&&left<total-0.5)?'pause':'off';
- const key=st==='run'?st+Math.round(endAt/1000)+lab:st==='pause'?st+Math.round(left)+lab:'off';
+ const key=st==='run'?st+Math.round(endAt/1000)+lab+S.deaf:st==='pause'?st+Math.round(left)+lab+S.deaf:'off';
  if(key===ncKey)return;ncKey=key;clearTimeout(ncOffT);
  if(st==='off'){ncOffT=setTimeout(()=>NC.timer({state:'off'}),1500);return}
- NC.timer({state:st,endAt,leftMs:Math.max(0,left*1000),label:lab,short:mode==='focus'?'Focus session · '+(done%S.every+1)+' of '+S.every:mode==='short'?'Short break':'Long break'})}
-window.NCaction=a=>{if(a==='pause'&&running)$('go').click();else if(a==='resume'&&!running)$('go').click();else if(a==='reset')$('reset').click()};
+ NC.timer({state:st,endAt,leftMs:Math.max(0,left*1000),label:lab,deaf:!!S.deaf,short:mode==='focus'?'Focus session · '+(done%S.every+1)+' of '+S.every:mode==='short'?'Short break':'Long break'})}
+window.NCaction=a=>{if(a==='pause'&&running)$('go').click();else if(a==='resume'&&!running)$('go').click();else if(a==='reset')$('reset').click();else if(a==='deaf')$('u-deaf').click()};
 window.NCback=()=>{if(window.NCdlg){window.NCdlg();return true}if(document.body.classList.contains('drawer')){drawer(false);return true}const w=document.querySelector('.ch[data-v="work"]');const cur=document.querySelector('.ch[aria-current="true"]');if(w&&cur&&cur!==w){w.click();return true}return false};
 if(window.NC)document.querySelectorAll('.web-only').forEach(e=>e.hidden=true);else{const w=$('s-wnotif');w.checked=S.wnotif&&'Notification' in window&&Notification.permission==='granted';w.onchange=async e=>{if(!e.target.checked){S.wnotif=false;save();return}let p='denied';try{p=await Notification.requestPermission()}catch(x){}S.wnotif=p==='granted';e.target.checked=S.wnotif;save();if(!S.wnotif)sysLine('Notifications are blocked here. You can allow them in your browser settings.')}}
 if(window.NC){document.querySelectorAll('.app-only').forEach(e=>e.hidden=false);$('nc-ver').textContent='v'+NC.version;

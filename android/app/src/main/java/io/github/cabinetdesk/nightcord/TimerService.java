@@ -32,6 +32,7 @@ public class TimerService extends Service {
     private static long endAt = 0, leftMs = 0;
     private static String label = "";
     private static String shortLabel = "";
+    private static boolean deaf = false;
     private static Context appCtx;
     // on Android 16+ the time is the notification's title, so it's refreshed every second
     private static final Handler ticker = new Handler(Looper.getMainLooper());
@@ -53,7 +54,8 @@ public class TimerService extends Service {
         if (Build.VERSION.SDK_INT >= 36 && run && alive) ticker.post(tick);
     }
 
-    static void update(Context c, boolean isRunning, long end, long left, String lab, String shortLab) {
+    static void update(Context c, boolean isRunning, long end, long left, String lab, String shortLab, boolean isDeaf) {
+        deaf = isDeaf;
         shortLabel = shortLab == null || shortLab.isEmpty() ? lab : shortLab;
         run = isRunning;
         endAt = end;
@@ -119,10 +121,10 @@ public class TimerService extends Service {
         Intent open = new Intent(c, MainActivity.class).setFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP);
         PendingIntent pi = PendingIntent.getActivity(c, 0, open, PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
         PendingIntent toggle = PendingIntent.getService(c, 2, new Intent(c, TimerService.class).setAction(run ? "nc.pause" : "nc.resume"), PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
-        PendingIntent reset = PendingIntent.getService(c, 3, new Intent(c, TimerService.class).setAction("nc.reset"), PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
+        PendingIntent deafen = PendingIntent.getService(c, 3, new Intent(c, TimerService.class).setAction("nc.deaf"), PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
         return new NotificationCompat.Builder(c, CHANNEL)
             .addAction(0, run ? "Pause" : "Resume", toggle)
-            .addAction(0, "Reset", reset)
+            .addAction(0, deaf ? "Undeafen" : "Deafen", deafen)
             // a coloured ongoing notification from a running service is kept at the top of the list
             .setColorized(true)
             .setSmallIcon(R.drawable.ic_stat_nc)
@@ -151,7 +153,7 @@ public class TimerService extends Service {
         Intent open = new Intent(c, MainActivity.class).setFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP);
         PendingIntent pi = PendingIntent.getActivity(c, 0, open, PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
         PendingIntent toggle = PendingIntent.getService(c, 2, new Intent(c, TimerService.class).setAction(run ? "nc.pause" : "nc.resume"), PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
-        PendingIntent reset = PendingIntent.getService(c, 3, new Intent(c, TimerService.class).setAction("nc.reset"), PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
+        PendingIntent deafen = PendingIntent.getService(c, 3, new Intent(c, TimerService.class).setAction("nc.deaf"), PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
         Notification.Builder b = new Notification.Builder(c, CHANNEL)
             .setSmallIcon(R.drawable.ic_stat_nc)
             .setColor(0xFF8888CC)
@@ -161,7 +163,7 @@ public class TimerService extends Service {
             .setVisibility(Notification.VISIBILITY_PUBLIC) // the time is not private, so show it on the lock screen and Now Bar
             .setContentIntent(pi)
             .addAction(new Notification.Action.Builder(null, run ? "Pause" : "Resume", toggle).build())
-            .addAction(new Notification.Action.Builder(null, "Reset", reset).build())
+            .addAction(new Notification.Action.Builder(null, deaf ? "Undeafen" : "Deafen", deafen).build())
             .setForegroundServiceBehavior(Notification.FOREGROUND_SERVICE_IMMEDIATE);
         long ms = run ? Math.max(0, endAt - System.currentTimeMillis()) : leftMs;
         long sec = (ms + 999) / 1000;
