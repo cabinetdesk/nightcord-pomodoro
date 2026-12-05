@@ -1,0 +1,27 @@
+{
+  "name": "nightcord-pomodoro",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Nightcord Pomodoro, a fan-made pomodoro timer",
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "sync": "npm run build && npx cap sync android"
+  },
+  "dependencies": {
+    "@capacitor/android": "^9.1.0",
+    "@capacitor/app": "^9.0.2",
+    "@capacitor/browser": "^9.0.2",
+    "@capacitor/core": "^9.1.0",
+    "@capacitor/filesystem": "^9.0.0",
+    "@capacitor/haptics": "^9.0.0",
+    "@capacitor/local-notifications": "^9.0.0",
+    "@capacitor/share": "^9.0.2",
+    "@capacitor/status-bar": "^9.0.2"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^9.1.0",
+    "@fontsource/chakra-petch": "^5.3.0",
+    "@fontsource/zen-kaku-gothic-new": "^5.3.1",
+    "esbuild": "^0.28.2"
+  }
+}

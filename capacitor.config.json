@@ -1,0 +1,9 @@
+{
+  "appId": "io.github.cabinetdesk.nightcord",
+  "appName": "Nightcord Pomodoro",
+  "webDir": "www",
+  "android": { "backgroundColor": "#1b1726" },
+  "plugins": {
+    "LocalNotifications": { "smallIcon": "ic_stat_nc", "iconColor": "#8888cc" }
+  }
+}
