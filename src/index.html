@@ -19,6 +19,44 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Zen Kaku Goth
 button,input,select{font:inherit;color:inherit}
 :focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 [hidden]{display:none!important}
+.mlist{display:none;background:var(--side);border-left:1px solid #ffffff10;overflow-y:auto;min-height:0}
+.body.mlon{grid-template-columns:280px minmax(0,1fr) 250px}.body.mlon .mlist{display:block}
+.mlh{padding:18px 16px 4px;font-weight:700;font-size:15px;color:var(--mute)}
+.mlg{padding:14px 16px 4px;font-size:12px;font-weight:700;letter-spacing:.04em;color:var(--dim)}
+.mli{display:flex;align-items:center;gap:12px;padding:6px 10px;margin:0 6px;border-radius:8px;cursor:pointer;min-height:48px;width:calc(100% - 12px);border:0;background:none;color:inherit;text-align:left;font:inherit}
+.mli:hover{background:#ffffff0d}.mli.off{opacity:.45}
+.mli .av{width:36px;height:36px}.mli .nm{display:flex;flex-direction:column;min-width:0;line-height:1.25}.mli .nm b{font-weight:500;font-size:15px}
+.mli .nm small{font-size:12.5px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dot{position:absolute;right:-2px;bottom:-2px;width:13px;height:13px;border-radius:50%;background:#43b581;border:3px solid var(--side)}.dot.idle{background:#faa61a}.dot.offl{background:#747f8d}
+#mlbtn[aria-pressed=true]{color:var(--ink)}
+.msg .av,.msg .who{cursor:pointer}
+.pwrap{position:fixed;inset:0;z-index:85;background:#0008;display:grid;place-items:center;padding:16px;animation:pop .2s ease-out}
+.pcard{width:100%;max-width:360px;background:var(--card);border-radius:16px;overflow:hidden;box-shadow:0 20px 60px #000b;border:1px solid var(--line);max-height:calc(100% - 20px);overflow-y:auto}
+.pban{height:96px}
+.phead{position:relative;padding:0 18px}
+.pav{position:relative;width:88px;height:88px;margin-top:-46px;border-radius:50%;border:6px solid var(--card);background:var(--card)}
+.pav .av{width:100%;height:100%}.pav .dot{width:20px;height:20px;border-width:5px;border-color:var(--card);right:0;bottom:0}
+.pbody{margin:10px 14px 14px;background:#00000026;border-radius:10px;padding:12px 14px}
+.pname{font-size:21px;font-weight:700;line-height:1.2}.puser{color:var(--mute);font-size:14px;margin-top:2px}
+.pstat{margin-top:10px;font-size:14.5px}
+.psec{margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}
+.psec h4{margin:0 0 6px;font-size:12px;letter-spacing:.05em;color:var(--mute)}
+.psec p{margin:0;font-size:14.5px;line-height:1.5;white-space:pre-line}
+.roles{display:flex;flex-wrap:wrap;gap:6px}.role{display:inline-flex;align-items:center;gap:6px;font-size:13px;background:#ffffff10;border-radius:6px;padding:3px 8px}.role i{width:10px;height:10px;border-radius:50%}
+.pact{display:flex;gap:8px;margin:0 14px 16px}.pact .btn{flex:1}
+.mrx{position:absolute;right:46px;top:2px;border:1px solid var(--line);background:var(--side);color:var(--mute);width:34px;height:34px;border-radius:8px;display:grid;place-items:center;cursor:pointer;opacity:0;transition:opacity .15s}
+.mrx svg{width:17px;height:17px}.msg:hover .mrx,.mrx:focus-visible,.msg.tap .mrx{opacity:1}.mrx:hover{color:var(--ink)}
+.rx span{cursor:pointer}.rx span.mine{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 22%,transparent)}
+.rxpick{position:fixed;z-index:86;display:flex;gap:4px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:6px;box-shadow:0 10px 30px #000a;animation:pop .15s ease-out}
+.rxpick button{border:0;background:none;font-size:24px;width:46px;height:46px;border-radius:10px;cursor:pointer}.rxpick button:hover,.rxpick button:focus-visible{background:#ffffff14}
+.welcome{position:fixed;inset:0;z-index:95;background:radial-gradient(circle at 50% 0,#3a2f52,#141019 70%);display:grid;place-items:center;padding:20px;overflow-y:auto}
+.wcard{width:100%;max-width:420px;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:26px 22px;box-shadow:0 30px 80px #000b}
+.wcard img{width:72px;height:72px;border-radius:20px;display:block;margin:0 auto 12px}
+.wcard h2{text-align:center;margin:0 0 6px;font-size:22px}.wcard>p{text-align:center;color:var(--mute);margin:0 0 20px;line-height:1.5}
+.wf{display:flex;flex-direction:column;gap:6px;margin-bottom:14px}.wf label{font-size:14px;color:var(--mute)}
+.wf input,.wf select{background:var(--bg,#1b1726);border:1px solid var(--line);color:var(--ink);border-radius:10px;padding:10px 12px;font:inherit;font-size:16px}
+.wsw{display:flex;gap:10px;flex-wrap:wrap}.wsw button{width:36px;height:36px;border-radius:50%;border:3px solid transparent;cursor:pointer}.wsw button[aria-pressed=true]{border-color:var(--ink)}
+.wcard .btn.main{width:100%;min-height:48px;font-size:17px;margin-top:6px}
 .btn.danger{background:#d9534f2e;color:#ffb3b0}.btn.danger:hover{background:#d9534f4d}
 .ncdlg{position:fixed;inset:0;z-index:90;background:#000a;display:grid;place-items:center;padding:20px;animation:pop .2s ease-out}
 .ncdlg>div{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px;max-width:380px;width:100%;box-shadow:0 20px 60px #000a}
@@ -173,7 +211,7 @@ form.send input::placeholder{color:var(--dim)}
 form.send .ic{display:flex;gap:12px;color:var(--mute);align-items:center}
 </style>
   <main>
-   <header class="chead"><button class="menubtn" id="menubtn" type="button" aria-label="Open channels and voice chat" aria-controls="drawer" aria-expanded="false"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button><span class="ci"></span><span id="vt">作業</span><span class="clock" id="clock"></span><button class="pinbtn" id="awake" type="button" aria-pressed="false" aria-label="Keep the screen on" title="Keep the screen on"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M8 20h8M12 16v4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><circle cx="12" cy="10" r="2.4" fill="currentColor"/></svg></button><button class="pinbtn" id="pinbtn" type="button" aria-label="Pinned messages" aria-expanded="false" aria-controls="pinpanel"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M16 3a1 1 0 0 1 .7 1.7L15.4 6l2.6 4.6 1.3-1.3a1 1 0 0 1 1.4 1.4l-3.3 3.3-1.3 4.7a1 1 0 0 1-1.7.4L11 15.7l-5.3 5.3a1 1 0 0 1-1.4-1.4L9.6 14.3 6.2 10.9a1 1 0 0 1 .4-1.7l4.7-1.3L14.6 4.6A1 1 0 0 1 16 3z"/></svg></button>
+   <header class="chead"><button class="menubtn" id="menubtn" type="button" aria-label="Open channels and voice chat" aria-controls="drawer" aria-expanded="false"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button><span class="ci"></span><span id="vt">作業</span><span class="clock" id="clock"></span><button class="pinbtn" id="awake" type="button" aria-pressed="false" aria-label="Keep the screen on" title="Keep the screen on"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M8 20h8M12 16v4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><circle cx="12" cy="10" r="2.4" fill="currentColor"/></svg></button><button class="pinbtn" id="mlbtn" type="button" aria-label="Member list" aria-pressed="false" title="Member list"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.4" fill="currentColor"/><path d="M2.5 19c.6-3.6 3.3-5.6 6.5-5.6s5.9 2 6.5 5.6z" fill="currentColor"/><circle cx="17" cy="9" r="2.6" fill="currentColor" opacity=".7"/><path d="M16.3 13.6c2.9.1 4.7 2 5.2 5.4h-4.3c-.2-2.1-.5-3.9-.9-5.4z" fill="currentColor" opacity=".7"/></svg></button><button class="pinbtn" id="pinbtn" type="button" aria-label="Pinned messages" aria-expanded="false" aria-controls="pinpanel"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M16 3a1 1 0 0 1 .7 1.7L15.4 6l2.6 4.6 1.3-1.3a1 1 0 0 1 1.4 1.4l-3.3 3.3-1.3 4.7a1 1 0 0 1-1.7.4L11 15.7l-5.3 5.3a1 1 0 0 1-1.4-1.4L9.6 14.3 6.2 10.9a1 1 0 0 1 .4-1.7l4.7-1.3L14.6 4.6A1 1 0 0 1 16 3z"/></svg></button>
    <div class="pinpanel" id="pinpanel" role="dialog" aria-label="Pinned messages" hidden><div class="pph"><b>ピン留めされたメッセージ</b><button type="button" id="pinclose" aria-label="Close pinned messages">✕</button></div><div id="pinlist"></div></div></header>
 
    <section class="view" id="v-work" aria-label="Work channel">
@@ -303,6 +341,13 @@ form.add input{flex:1;height:46px;border-radius:10px;border:1px solid var(--line
  form.send{margin:4px 10px 10px}
  .atpop{margin:0 10px 6px}
  .pane{padding:16px}
+ .mlist{display:block;position:absolute;top:0;bottom:0;right:0;width:min(84vw,330px);z-index:30;transform:translateX(100%);transition:transform .24s ease;border-left:0}
+ .body.mlon{grid-template-columns:minmax(0,1fr)}
+ body.mdrawer .mlist{transform:none;box-shadow:-8px 0 30px #0007}
+ .mlist.drag{transition:none}
+ #scrim2{display:block;position:absolute;inset:0;background:#000;opacity:0;pointer-events:none;transition:opacity .24s ease;z-index:25}
+ body.mdrawer #scrim2{opacity:.5;pointer-events:auto}
+ .pwrap{align-items:end;padding:0}.pcard{max-width:none;border-radius:18px 18px 0 0;max-height:88%}
  #upd{top:calc(max(env(safe-area-inset-top),var(--safe-area-inset-top,0px)) + 62px)}
 }
 </style>
@@ -364,6 +409,8 @@ form.add input{flex:1;height:46px;border-radius:10px;border:1px solid var(--line
     <p class="fine">Fan-made and unofficial. Nightcord at 25:00 and Project SEKAI COLORFUL STAGE! belong to SEGA, Colorful Palette and Crypton Future Media. Settings and tasks are saved on this device only. Rain and wind recordings are CC0 or Pixabay Content License sounds, via the open-source Moodist app.</p>
    </section>
   </main>
+  <div class="mlist" id="mlist" role="complementary" aria-label="Members"><div class="mlh">メンバー</div><div class="mlbody" id="mlbody"></div></div>
+  <div class="scrim" id="scrim2"></div>
  </div>
 </div></div>
 
@@ -411,6 +458,7 @@ const CI='<svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true"><ci
 document.querySelectorAll('.ci').forEach(e=>e.outerHTML=CI);
 const D={focus:25,short:5,long:15,every:4,auto:false,sound:'bell',vol:.6,acc:'kanade',solo:false,uname:'',ucol:'#6e6690',city:'dublin',wx:'auto',sfx:true,amb:'auto',focusMode:false,sched:false,schedBuddy:true,call:['kanade','mafuyu','ena','mizuki'],notif:'all',vib:'medium',wnotif:false,ambVol:.5,accent:'buddy',awake:false,deaf:false};
 const store={get(k,d){try{const v=localStorage.getItem('nc25-'+k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem('nc25-'+k,JSON.stringify(v))}catch(e){}}};
+const FIRST=store.get('set',null)===null;var mlReady=false;
 const S=Object.assign({},D,store.get('set',{}));if(!Array.isArray(S.call)||!S.call.length)S.call=D.call.slice();
 const present=new Set();let CALL=[];const sync=()=>{CALL=S.call.filter(k=>present.has(k))};
 let tasks=store.get('tasks',[]);
@@ -431,7 +479,7 @@ const ATRE=/@(えななん|雪|amia|enanan|kanade|mafuyu|mizuki|yuki|ena|k)(?![a
 const ATK={'えななん':'ena','雪':'mafuyu',amia:'mizuki',enanan:'ena',kanade:'kanade',mafuyu:'mafuyu',mizuki:'mizuki',yuki:'mafuyu',ena:'ena',k:'kanade'};
 function mk(p,txt){let i=0;txt=String(txt);for(const m of txt.matchAll(ATRE)){p.append(txt.slice(i,m.index));const sp=document.createElement('span');sp.className='ment';sp.textContent='@'+NAME[ATK[m[1].toLowerCase()]];p.append(sp);i=m.index+m[0].length}p.append(txt.slice(i))}
 const atOf=t=>{const m=String(t).match(new RegExp(ATRE.source,'i'));return m?ATK[m[1].toLowerCase()]:null};
-function post(k,name,col,txt){const f=$('chat');const d=document.createElement('div');d.className='msg';
+function post(k,name,col,txt){const f=$('chat');const d=document.createElement('div');d.className='msg';d.dataset.k=k;
  d.innerHTML='<div class="av">'+(k==='you'?AV.you.replace('#6e6690',S.ucol||'#6e6690'):AV[k])+'</div><div class="mb"><span class="who"></span><time></time><p></p></div>';
  d.querySelector('.who').textContent=name;d.querySelector('.who').style.color=col||'';d.querySelector('time').textContent='今日 '+hh(new Date());mk(d.querySelector('p'),txt);
  f.appendChild(d);f.scrollTop=f.scrollHeight;
@@ -1432,7 +1480,7 @@ function paintMem(){
  if(S.acc==='nc'&&CALL.length)S.acc=CALL[0]; // the old 全員 option is gone
  $('mem').innerHTML=P.filter(m=>inC(m.k)).map(m=>row(m,true)).join('');
  $('memoff').innerHTML=P.filter(m=>!inC(m.k)).map(m=>row(m,false,S.call.includes(m.k))).join('')||'<li class="off" style="cursor:default;font-size:14px">everyone is here</li>';
- const a=KM[S.acc]||M[0];document.documentElement.style.setProperty('--acc',S.accent&&S.accent!=='buddy'?S.accent:a.c);talk(running)}
+ if(mlReady)paintML();const a=KM[S.acc]||M[0];document.documentElement.style.setProperty('--acc',S.accent&&S.accent!=='buddy'?S.accent:a.c);talk(running)}
 function toggleCall(k){if(S.solo&&!S.call.includes(k)){pick(k);return}if(S.call.includes(k)){if(present.has(k)&&CALL.length<=1)return;const was=present.has(k);S.call=S.call.filter(x=>x!==k);present.delete(k);sync();save();paintMem();
  if(was){snd('leave');sysLine(NAME[k]+' left the call');if(CALL.length)enqueue([[CALL[0],CALL.length===1?SOLO1[CALL[0]]:'oh... they left']])}}
  else{S.call=P.map(m=>m.k).filter(x=>x===k||S.call.includes(x));save();arrive(k,true)}}
@@ -1557,16 +1605,106 @@ function drawer(open){document.body.classList.toggle('drawer',open);$('menubtn')
 $('menubtn').onclick=()=>drawer(true);$('scrim').onclick=()=>drawer(false);
 $('u-gear').onclick=()=>{document.querySelector('.ch[data-v="settings"]').click()};
 document.querySelectorAll('.ch').forEach(b=>b.addEventListener('click',()=>{if(isPhone())drawer(false)}));
-{let x0=0,y0=0,t0=0,dx=0,mode0=null,w=0;const a=$('drawer'),bd=document.querySelector('.body');
- bd.addEventListener('touchstart',e=>{if(!isPhone()||e.touches.length>1)return;const t=e.target;if(t.closest('input[type=range],.pinpanel,.atpop'))return;
-  x0=e.touches[0].clientX;y0=e.touches[0].clientY;t0=Date.now();dx=0;mode0='?';w=a.offsetWidth},{passive:true});
- bd.addEventListener('touchmove',e=>{if(!mode0)return;const x=e.touches[0].clientX-x0,y=e.touches[0].clientY-y0,open=document.body.classList.contains('drawer');
-  if(mode0==='?'){if(Math.abs(x)<10&&Math.abs(y)<10)return;if(Math.abs(y)>Math.abs(x)||(open?x>0:x<0)){mode0=null;return}mode0='h';a.classList.add('drag')}
-  dx=x;const off=open?Math.min(0,x):Math.min(0,x-w);a.style.transform='translateX('+off+'px)';$('scrim').style.opacity=.5*(1+off/w)},{passive:true});
- bd.addEventListener('touchend',()=>{if(mode0!=='h'){mode0=null;return}mode0=null;const open=document.body.classList.contains('drawer'),v=Math.abs(dx)/(Date.now()-t0);
-  $('scrim').style.opacity='';drawer(open?!(dx<-w*.3||v>.5):(dx>w*.3||v>.5))})}
+{let x0=0,y0=0,t0=0,dx=0,mode0=null,w=0,side=null;const bd=document.querySelector('.body');
+ const el=()=>side==='L'?$('drawer'):$('mlist'),scr=()=>side==='L'?$('scrim'):$('scrim2');
+ bd.addEventListener('touchstart',e=>{if(!isPhone()||e.touches.length>1)return;const t=e.target;if(t.closest('input[type=range],.pinpanel,.atpop,.rxpick'))return;
+  x0=e.touches[0].clientX;y0=e.touches[0].clientY;t0=Date.now();dx=0;mode0='?';side=null},{passive:true});
+ bd.addEventListener('touchmove',e=>{if(!mode0)return;const x=e.touches[0].clientX-x0,y=e.touches[0].clientY-y0,L=document.body.classList.contains('drawer'),Rr=document.body.classList.contains('mdrawer');
+  if(mode0==='?'){if(Math.abs(x)<10&&Math.abs(y)<10)return;if(Math.abs(y)>Math.abs(x)){mode0=null;return}
+   if(L)side=x<0?'L':null;else if(Rr)side=x>0?'R':null;else side=x>0?'L':'R';if(!side){mode0=null;return}mode0='h';w=el().offsetWidth;el().classList.add('drag')}
+  dx=x;const open=side==='L'?L:Rr;let off;
+  if(side==='L')off=open?Math.min(0,x):Math.min(0,x-w);else off=open?Math.max(0,x):Math.max(0,w+x);
+  el().style.transform='translateX('+off+'px)';scr().style.opacity=.5*(1-Math.abs(off)/w)},{passive:true});
+ bd.addEventListener('touchend',()=>{if(mode0!=='h'){mode0=null;return}mode0=null;const v=Math.abs(dx)/(Date.now()-t0);scr().style.opacity='';
+  if(side==='L'){const open=document.body.classList.contains('drawer');drawer(open?!(dx<-w*.3||v>.5):(dx>w*.3||v>.5))}
+  else{const open=document.body.classList.contains('mdrawer');mlist(open?!(dx>w*.3||v>.5):(-dx>w*.3||v>.5))}})}
 let uKey='';function paintU(){const k=(S.uname||'you')+'|'+(S.ucol||'')+'|'+youIn;if(k===uKey)return;uKey=k;$('u-nm').textContent=S.uname||'you';$('u-av').innerHTML=AV.you.replace('#6e6690',S.ucol||'#6e6690');$('u-st').textContent=youIn?'in voice':'online'}
 paintU();setInterval(()=>{if(!document.hidden)paintU()},2000);
+
+/* statuses, member list, profiles */
+const ST={"kanade": ["🎹 composing the new song", "🎧 listening to the demo again", "🍜 cup noodle break", "😴 resting my eyes for a second", "🎼 fixing the bridge... again", "💭 thinking about the melody", "🎹 trying a new chord progression", "📝 online class assignment", "☕ mafuyu made tea", "🌧️ its raining... good for writing", "🎵 almost done with the chorus", "🖥️ rendering the mix", "🔇 headphones on, sorry if i miss messages", "🍙 eating... mafuyu said i have to", "💡 an idea came to me", "🎚️ mixing the vocals", "😪 couldnt sleep, so composing", "🎶 humming the melody so i dont forget it", "📻 listening to old songs for reference", "🛏️ mafuyu said to sleep. five more minutes"], "mafuyu": ["✏️ writing lyrics", "📚 studying", "🍵 making tea for kanade", "🎤 recording the guide vocals", "🎯 thinking about archery", "📝 homework.", "🌙 here.", "🍙 making onigiri", "💤 tired.", "📖 reading", "🧺 doing laundry", "🎧 listening to kanades demo", "✏️ the second verse", "❄️ ...", "🔍 looking for a word", "🍳 cooking", "📚 cram school homework", "🐟 wondering how my fish are doing", "☁️ watching the sky", "🧹 cleaning kanades room. again."], "ena": ["🎨 drawing the MV illustration!", "✏️ sketching!! dont talk to me", "🍰 cheesecake break!", "🥞 pancakes!!!", "🖌️ coloring... this is taking forever!", "📐 croquis practice!", "😤 the hands arent working!", "💅 painting my nails", "🖼️ painting class homework", "🚶 out on a walk!", "😭 redrawing it for the fifth time", "📸 taking reference photos!", "🎧 listening to the demo on loop!", "☕ coffee and sketchbook", "🌙 drawing until 3am!", "🛍️ looking at art supplies online!", "📝 東美 practice sheet", "😴 nap! dont wake me!", "🍫 snack break!", "✨ almost done! dont jinx it!"], "mizuki": ["🎬 editing the MV~", "📺 watching anime! ill be back soon~", "🧵 sewing a new dress ♪", "🎀 adding ribbons to everything~", "✂️ cutting fabric... carefully", "🍰 eating sweets~ ♪", "🛍️ window shopping in shibuya~", "🎞️ rendering... dont crash dont crash", "📱 scrolling for outfit ideas~", "🎮 gaming break ♪", "💤 nap time~ zzz", "🌸 doing my makeup~", "👗 trying on outfits~", "💌 my sister called from paris~", "🎨 drawing storyboards ♪", "🎵 vibing to the demo~", "🫖 tea and anime~", "😼 teasing enanan~", "🧸 cute stuff hunting ♪", "🥱 back from my shift~ so tired"]};
+const AWST={"school": {"mafuyu": "🏫 at school", "mizuki": "🏫 at school... so boring~", "ena": "🏫 in class!"}, "club": "🎯 at archery", "cram": "📚 at cram school", "dad": "🏥 visiting my dad", "sleep": "😴 asleep... dont wake me!", "paint": "🖌️ at painting class!", "shift": "🛍️ at my part-time job~"};
+const PROF={"kanade": {"u": "kanade", "bio": "i make the songs for nightcord.\nif i dont answer, im probably composing... or asleep at my desk", "roles": [["作曲 · composer", "#bb6688"]]}, "mafuyu": {"u": "mafuyu", "bio": "lyrics and vocals.", "roles": [["作詞 · lyrics", "#8888cc"], ["歌 · vocals", "#8888cc"]]}, "ena": {"u": "enanan", "bio": "illustrations for nightcord! aiming for 東美!!\ncheesecake and pancakes are a personality trait", "roles": [["イラスト · illustration", "#c79a6e"]]}, "mizuki": {"u": "amia", "bio": "i make the MVs~ ♪\ncute things, sewing and anime. dont ask what time i sleep~", "roles": [["MV · video", "#e09ac4"]]}};
+const RXME=['👍','❤️','😭','😂','✨'];
+function hsh(t){let h=2166136261;for(const c of t)h=Math.imul(h^c.charCodeAt(0),16777619);return(h>>>0)/4294967296}
+function statusOf(k){if(AW[k]&&S.call.includes(k)){const a=AWST[AW[k]];return typeof a==='string'?a:a&&a[k]||WHERE[AW[k]]}
+ if(!present.has(k))return '';const L=ST[k],slot=Math.floor(Date.now()/(40*60e3));return L[Math.floor(hsh(k+slot)*L.length)]}
+const MLAV=k=>k==='you'?AV.you.replace('#6e6690',S.ucol||'#6e6690'):AV[k];
+function paintML(){const on=P.filter(m=>present.has(m.k)),off=P.filter(m=>!present.has(m.k));
+ const it=(k,nm,st,o,col)=>'<button type="button" class="mli'+(o?'':' off')+'" data-k="'+k+'"><span class="av">'+MLAV(k)+'<span class="dot'+(o?'':' offl')+'"></span></span><span class="nm"><b'+(col?' style="color:'+col+'"':'')+'>'+esc(nm)+'</b>'+(st?'<small>'+esc(st)+'</small>':'')+'</span></button>';
+ const you=it('you',S.uname||'you',youIn?'🎧 in the call':'',true,S.ucol&&S.ucol!=='#6e6690'?S.ucol:'');
+ $('mlbody').innerHTML='<div class="mlg">オンライン — '+(on.length+1)+'</div>'+you+on.map(m=>it(m.k,NAME[m.k],statusOf(m.k),true,m.c)).join('')+(off.length?'<div class="mlg">オフライン — '+off.length+'</div>'+off.map(m=>it(m.k,NAME[m.k],statusOf(m.k),false)).join(''):'')}
+$('mlbody').addEventListener('click',e=>{const b=e.target.closest('.mli');if(b)openProf(b.dataset.k)});
+setInterval(()=>{if(!document.hidden)paintML()},60e3);
+let profClose=null;
+function openProf(k){if(profClose)profClose();const you=k==='you',m=KM[k],o=you||present.has(k),col=you?(S.ucol||'#6e6690'):m.c,pr=PROF[k],st=you?(youIn?'🎧 in the call':''):statusOf(k);
+ const w=document.createElement('div');w.className='pwrap';w.setAttribute('role','dialog');w.setAttribute('aria-modal','true');w.setAttribute('aria-label',(you?(S.uname||'you'):NAME[k])+' profile');
+ w.innerHTML='<div class="pcard"><div class="pban" style="background:linear-gradient(135deg,'+col+','+col+'99)"></div><div class="phead"><div class="pav"><span class="av">'+MLAV(k)+'</span><span class="dot'+(o?'':' offl')+'"></span></div></div>'
+ +'<div class="pbody"><div class="pname"></div><div class="puser"></div>'+(st?'<div class="pstat"></div>':'')
+ +(you?'<div class="psec"><h4>ABOUT ME</h4><p>the newest member of nightcord.</p></div>':'<div class="psec"><h4>ABOUT ME</h4><p class="pbio"></p></div><div class="psec"><h4>ROLES</h4><div class="roles">'+pr.roles.map(r=>'<span class="role"><i style="background:'+r[1]+'"></i>'+esc(r[0])+'</span>').join('')+'<span class="role"><i style="background:#985099"></i>ニーゴ</span></div></div>')
+ +'<div class="psec"><h4>MEMBER OF</h4><p>25時、ナイトコードで。</p></div></div>'
+ +'<div class="pact">'+(you?'<button class="btn main" type="button" data-a="edit">Edit profile</button>':'<button class="btn main" type="button" data-a="at">@ Mention</button>')+'<button class="btn" type="button" data-a="x">Close</button></div></div>';
+ w.querySelector('.pname').textContent=you?(S.uname||'you'):NAME[k];w.querySelector('.puser').textContent=(you?'you':pr.u)+' · she/her';
+ if(st)w.querySelector('.pstat').textContent=st;if(!you)w.querySelector('.pbio').textContent=pr.bio;
+ if(you)w.querySelector('.puser').textContent='you';
+ const close=()=>{w.remove();profClose=null};profClose=close;w.onclick=e=>{if(e.target===w)close();const a=e.target.closest('[data-a]');if(!a)return;close();
+  if(a.dataset.a==='at'){const i=$('say');i.value=(i.value?i.value.replace(/\s*$/,' '):'')+'@'+(k==='mafuyu'?'雪':NAME[k])+' ';i.focus()}
+  if(a.dataset.a==='edit'){document.querySelector('.ch[data-v="settings"]').click();setTimeout(()=>$('s-uname').focus(),200)}};
+ document.body.appendChild(w);w.querySelector('.pact .btn').focus()}
+const WHOK=Object.fromEntries(Object.entries(NAME).map(([k,v])=>[v,k]));
+$('chat').addEventListener('click',e=>{const t=e.target.closest('.msg .av,.msg .who');if(!t)return;const m=t.closest('.msg');const k=m.dataset.k||WHOK[(m.querySelector('.who')||{}).textContent]||(m.querySelector('.who')&&m.querySelector('.who').textContent===(S.uname||'you')?'you':null);if(k){e.stopPropagation();openProf(k)}},true);
+const mlWide=()=>matchMedia('(min-width:1100px)').matches;
+function paintMLbtn(){const on=isPhone()?document.body.classList.contains('mdrawer'):document.querySelector('.body').classList.contains('mlon');$('mlbtn').setAttribute('aria-pressed',on)}
+function mlist(open){if(isPhone()){document.body.classList.toggle('mdrawer',open);const a=$('mlist');a.style.transform='';a.classList.remove('drag');if(open)paintML()}else{document.querySelector('.body').classList.toggle('mlon',open);S.mlist=open;save();if(open)paintML()}paintMLbtn()}
+$('mlbtn').onclick=()=>mlist(isPhone()?!document.body.classList.contains('mdrawer'):!document.querySelector('.body').classList.contains('mlon'));
+$('scrim2').onclick=()=>mlist(false);
+mlReady=true;if(!isPhone()&&(S.mlist??mlWide()))document.querySelector('.body').classList.add('mlon');paintML();paintMLbtn();
+
+/* your reactions */
+const RXSVG='<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="9" cy="10" r="1.3" fill="currentColor"/><circle cx="15" cy="10" r="1.3" fill="currentColor"/><path d="M8 14.2c1 1.5 2.3 2.2 4 2.2s3-.7 4-2.2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>';
+function addRxBtn(m){if(m.querySelector('.mrx'))return;const b=document.createElement('button');b.type='button';b.className='mrx';b.setAttribute('aria-label','Add reaction');b.innerHTML=RXSVG;m.appendChild(b)}
+function myReact(m,e){let box=m.querySelector('.rx');if(!box){box=document.createElement('div');box.className='rx';m.querySelector('.mb').appendChild(box)}
+ let c=[...box.children].find(x=>x.dataset.e===e);
+ if(c&&c.dataset.me){const n=+c.dataset.n-1;if(n<=0)c.remove();else{c.dataset.n=n;c.lastChild.textContent=n;delete c.dataset.me;c.classList.remove('mine')}if(!box.children.length)box.remove()}
+ else if(c){c.dataset.n=+c.dataset.n+1;c.lastChild.textContent=c.dataset.n;c.dataset.me=1;c.classList.add('mine')}
+ else{c=document.createElement('span');c.dataset.e=e;c.dataset.n=1;c.dataset.me=1;c.className='mine';c.innerHTML='<i></i><b>1</b>';c.firstChild.textContent=e;box.appendChild(c)}
+ saveHist()}
+let rxPick=null;
+function closeRx(){if(rxPick){rxPick.remove();rxPick=null}}
+function openRx(m,x,y){closeRx();const p=document.createElement('div');p.className='rxpick';p.setAttribute('role','menu');p.innerHTML=RXME.map(e=>'<button type="button" role="menuitem" aria-label="React '+e+'">'+e+'</button>').join('');
+ document.body.appendChild(p);const r=p.getBoundingClientRect();p.style.left=Math.max(8,Math.min(innerWidth-r.width-8,x-r.width/2))+'px';p.style.top=Math.max(8,Math.min(innerHeight-r.height-8,y-r.height-10))+'px';
+ p.onclick=e=>{const b=e.target.closest('button');if(!b)return;myReact(m,b.textContent);m.classList.remove('tap');closeRx()};rxPick=p;p.querySelector('button').focus()}
+document.addEventListener('click',e=>{if(rxPick&&!e.target.closest('.rxpick,.mrx'))closeRx()},true);
+$('chat').addEventListener('click',e=>{const b=e.target.closest('.mrx');if(b){e.stopPropagation();const r=b.getBoundingClientRect();openRx(b.closest('.msg'),r.left+r.width/2,r.top);return}
+ const c=e.target.closest('.rx span');if(c){e.stopPropagation();myReact(c.closest('.msg'),c.dataset.e)}},true);
+{let lp=null,sx=0,sy=0,fired=false;const chat=$('chat');
+ chat.addEventListener('touchstart',e=>{const m=e.target.closest('.msg');if(!m||e.touches.length>1)return;fired=false;sx=e.touches[0].clientX;sy=e.touches[0].clientY;clearTimeout(lp);lp=setTimeout(()=>{fired=true;if(navigator.vibrate)try{navigator.vibrate(15)}catch(x){}openRx(m,sx,sy)},450)},{passive:true});
+ chat.addEventListener('touchmove',e=>{if(Math.abs(e.touches[0].clientX-sx)>10||Math.abs(e.touches[0].clientY-sy)>10)clearTimeout(lp)},{passive:true});
+ chat.addEventListener('touchend',e=>{clearTimeout(lp);if(fired){e.preventDefault();fired=false}});
+ chat.addEventListener('contextmenu',e=>{const m=e.target.closest('.msg');if(m&&!isPhone()){e.preventDefault();openRx(m,e.clientX,e.clientY+10)}})}
+$('chat').querySelectorAll('.msg').forEach(addRxBtn);
+new MutationObserver(ms=>ms.forEach(r=>r.addedNodes.forEach(n=>{if(n.nodeType===1&&n.classList.contains('msg'))addRxBtn(n)}))).observe($('chat'),{childList:true});
+
+/* first time: welcome */
+if(FIRST){greeted=true;const W=[["kanade", "oh... someone new. welcome{,u}. im K, i make the songs"], ["mafuyu", "nice to meet you. im yuki. lyrics."], ["ena", "welcome{u}! im enanan, i do the illustrations! finally someone normal in here!"], ["mizuki", "normal? enanan youre the one who yells at her sketches at 3am~"], ["ena", "i do NOT yell!"], ["mizuki", "hi hi{u}~ ♪ im amia! i make the videos. lets get along~"], ["kanade", "...we usually work at 25:00. stay as long as you like"]];
+ const w=document.createElement('div');w.className='welcome';w.setAttribute('role','dialog');w.setAttribute('aria-modal','true');w.setAttribute('aria-labelledby','wh');
+ const cols=[...$('s-ucol').options].map(o=>[o.value,o.textContent]);
+ w.innerHTML='<div class="wcard"><img src="icon.png" alt=""><h2 id="wh">25時、ナイトコードで。</h2><p>You\'ve been invited to join Nightcord. Tell them a little about yourself.</p>'
+ +'<div class="wf"><label for="w-name">What should they call you?</label><input id="w-name" maxlength="20" placeholder="you" autocomplete="nickname"></div>'
+ +'<div class="wf"><label>Your colour</label><div class="wsw">'+cols.map((c,i)=>'<button type="button" aria-label="'+c[1]+'" aria-pressed="'+(i===0)+'" data-c="'+c[0]+'" style="background:'+c[0]+'"></button>').join('')+'</div></div>'
+ +'<div class="wf"><label for="w-bd">Your birthday <small>(optional)</small></label><input id="w-bd" type="date"></div>'
+ +'<div class="wf"><label for="w-city">Where are you?</label><select id="w-city">'+$('s-city').innerHTML+'</select></div>'
+ +'<button class="btn main" type="button" id="w-go">Join the call</button></div>';
+ document.body.appendChild(w);let col=cols[0][0];
+ w.querySelector('.wsw').onclick=e=>{const b=e.target.closest('button');if(!b)return;col=b.dataset.c;w.querySelectorAll('.wsw button').forEach(x=>x.setAttribute('aria-pressed',x===b))};
+ $('w-city').value=S.city;setTimeout(()=>$('w-name').focus(),300);
+ const fire=(id,v)=>{const el=$(id);el.value=v;el.dispatchEvent(new Event('input',{bubbles:true}));el.dispatchEvent(new Event('change',{bubbles:true}))};
+ $('w-go').onclick=()=>{const nm=$('w-name').value.trim().slice(0,20);fire('s-uname',nm);fire('s-ucol',col);if($('w-bd').value)fire('s-ubd',$('w-bd').value);fire('s-city',$('w-city').value);save();
+  w.remove();paintML();if(window.NC&&NC.permit)NC.permit();
+  const u=nm;const L=W.map(([k,t])=>[k,t.replace('{,u}',u?', '+u:'').replace('{u}',u?' '+u:'')]);
+  // wait (up to 25s) for everyone who's coming to be in the call, then say hello
+  const t0=Date.now(),go=()=>{const want=S.call.filter(k=>!AW[k]);if(want.some(k=>!present.has(k))&&Date.now()-t0<25e3){setTimeout(go,1000);return}
+   setTimeout(()=>enqueue(L.filter(x=>present.has(x[0]))),2500)};setTimeout(go,1500)}}
 
 /* deafen and keep-awake */
 function paintDeaf(){const b=$('u-deaf');b.setAttribute('aria-pressed',!!S.deaf);b.setAttribute('aria-label',S.deaf?'Undeafen':'Deafen');b.title=S.deaf?'Undeafen':'Deafen'}
@@ -1614,7 +1752,7 @@ function ncOngoing(){if(!window.NC||!NC.timer)return;const lab=mode==='focus'?'F
  if(st==='off'){ncOffT=setTimeout(()=>NC.timer({state:'off'}),1500);return}
  NC.timer({state:st,endAt,leftMs:Math.max(0,left*1000),label:lab,deaf:!!S.deaf,short:mode==='focus'?'Focus session · '+(done%S.every+1)+' of '+S.every:mode==='short'?'Short break':'Long break'})}
 window.NCaction=a=>{if(a==='pause'&&running)$('go').click();else if(a==='resume'&&!running)$('go').click();else if(a==='reset')$('reset').click();else if(a==='deaf')$('u-deaf').click()};
-window.NCback=()=>{if(window.NCdlg){window.NCdlg();return true}if(document.body.classList.contains('drawer')){drawer(false);return true}const w=document.querySelector('.ch[data-v="work"]');const cur=document.querySelector('.ch[aria-current="true"]');if(w&&cur&&cur!==w){w.click();return true}return false};
+window.NCback=()=>{if(window.NCdlg){window.NCdlg();return true}if(profClose){profClose();return true}if(rxPick){closeRx();return true}if(document.body.classList.contains('mdrawer')){mlist(false);return true}if(document.body.classList.contains('drawer')){drawer(false);return true}const w=document.querySelector('.ch[data-v="work"]');const cur=document.querySelector('.ch[aria-current="true"]');if(w&&cur&&cur!==w){w.click();return true}return false};
 if(window.NC)document.querySelectorAll('.web-only').forEach(e=>e.hidden=true);else{const w=$('s-wnotif');w.checked=S.wnotif&&'Notification' in window&&Notification.permission==='granted';w.onchange=async e=>{if(!e.target.checked){S.wnotif=false;save();return}let p='denied';try{p=await Notification.requestPermission()}catch(x){}S.wnotif=p==='granted';e.target.checked=S.wnotif;save();if(!S.wnotif)sysLine('Notifications are blocked here. You can allow them in your browser settings.')}}
 if(window.NC){document.querySelectorAll('.app-only').forEach(e=>e.hidden=false);$('nc-ver').textContent='v'+NC.version;
  $('s-notif').value=S.notif;$('s-notif').onchange=e=>{S.notif=e.target.value;save();if(S.notif!=='off')NC.permit();if(running){ncDisarm();ncArm()}draw()};
