@@ -34,6 +34,7 @@ html.native body{-webkit-user-select:none;user-select:none;-webkit-touch-callout
 #replybar{display:flex;align-items:center;gap:8px;margin:0 22px -4px;padding:8px 12px 12px;background:#00000026;border-radius:10px 10px 0 0;font-size:14px;color:var(--mute)}#replybar b{color:var(--ink)}#replybar span{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#replybar button{border:0;background:none;color:var(--mute);font-size:16px;width:32px;height:32px;border-radius:8px;cursor:pointer}
 .rref{display:flex;align-items:center;gap:6px;font-size:13.5px;color:var(--mute);margin:-2px 0 2px;overflow:hidden}.rref b{color:var(--ink);font-weight:500;flex:none}.rref span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.rref svg{width:14px;height:14px;flex:none;transform:scaleX(-1) rotate(180deg);opacity:.7}
 @media(max-width:760px){#replybar{margin:0 10px -4px}}
+
 select.fsd{display:none}
 .fsel{display:inline-flex;align-items:center;justify-content:space-between;gap:10px;min-width:170px;max-width:100%;height:44px;border-radius:10px;border:1px solid var(--line);background:var(--in);padding:0 12px;font-size:16px;color:var(--ink);cursor:pointer;text-align:left}
 .fsel span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.fsel svg{flex:none;opacity:.7}
@@ -209,7 +210,7 @@ main{display:flex;flex-direction:column;min-height:0;background:var(--main)}
 .modes button{border:0;background:#ffffff12;padding:8px 14px;border-radius:999px;min-height:40px;cursor:pointer;color:var(--mute);font-size:15px}
 .modes button[aria-pressed=true]{background:var(--acc);color:#1b1424;font-weight:700}
 .lab{font-size:15px;color:var(--mute)}
-.lab b{color:var(--ink);font-weight:500}
+.lab b{color:var(--ink);font-weight:500;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .dots{display:flex;gap:6px}
 .dots i{width:9px;height:9px;border-radius:50%;background:#ffffff24}
 .dots i.on{background:var(--acc)}
@@ -297,6 +298,7 @@ form.send .ic{display:flex;gap:12px;color:var(--mute);align-items:center}
 .box{background:var(--card);border-radius:12px;padding:6px 20px;max-width:640px}
 .bk{margin-top:18px;padding-top:12px;border-top:1px solid #ffffff14}.bkb{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}.bkb .btn{display:inline-flex;align-items:center}#bk-text{width:100%;box-sizing:border-box;margin-top:8px;border-radius:10px;border:1px solid var(--line);background:var(--in);color:inherit;font:13px monospace;padding:8px}.bk summary{cursor:pointer;color:var(--mute);font-size:14px;min-height:32px}kbd{border:1px solid var(--line);border-radius:5px;padding:1px 6px;font-size:13px;background:#ffffff0d}
 .row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid #ffffff14;flex-wrap:wrap}
+.row>label,.row>span{flex:1 1 150px;min-width:0}.row:has(>.sw){flex-wrap:nowrap}.row>.sw{flex:none}
 .row:last-child{border:0}
 .num{display:flex;align-items:center;gap:6px}
 .num button{width:44px;height:44px;border-radius:10px;border:0;background:#ffffff14;cursor:pointer;font-size:20px}
@@ -328,7 +330,7 @@ form.add input{flex:1;height:46px;border-radius:10px;border:1px solid var(--line
 .tasks li.cur{box-shadow:inset 3px 0 0 var(--acc)}
 .tasks li.done span{text-decoration:line-through;color:var(--dim)}
 .tasks input{width:20px;height:20px;accent-color:var(--acc);flex:none}
-.tasks span{flex:1;overflow-wrap:anywhere;cursor:pointer}
+.tasks span{flex:1;overflow-wrap:anywhere;cursor:pointer}.tasks span.n{flex:none}
 .tasks .x{border:0;background:none;color:var(--mute);cursor:pointer;width:36px;height:36px;font-size:18px}
 .tasks .n{font:500 13px "Chakra Petch",sans-serif;color:var(--dim)}
 .empty{color:var(--dim);font-size:14px}
@@ -368,6 +370,7 @@ form.add input{flex:1;height:46px;border-radius:10px;border:1px solid var(--line
  .tc{margin:10px 10px 4px;padding:12px 14px;gap:14px;flex-wrap:nowrap;align-items:center}
  .ring{width:116px}.ring .time{font-size:28px}
  .tside{min-width:0;gap:7px}
+ .song{display:grid;grid-template-columns:auto auto;justify-content:start;column-gap:14px;row-gap:3px;font-size:12.5px}.song .sn{grid-column:1/-1}.sbar{width:30px}
  .modes{gap:4px;flex-wrap:nowrap}
  .modes button{flex:1 1 0;min-width:0;min-height:32px;padding:4px 6px;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
  .modes .lb{display:none}
@@ -382,6 +385,9 @@ form.add input{flex:1;height:46px;border-radius:10px;border:1px solid var(--line
  form.send{margin:4px 10px 10px}
  .atpop{margin:0 10px 6px}
  .pane{padding:16px}
+ .chead #vt{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+ .vc .nm{min-width:0;overflow:hidden}.vc .nm,.vc .nm small{white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
+ .sp{white-space:nowrap}
  .mlist{display:block;position:absolute;top:0;bottom:0;right:0;width:min(84vw,330px);z-index:30;transform:translateX(100%);transition:transform .24s ease;border-left:0}
  .body.mlon{grid-template-columns:minmax(0,1fr)}
  body.mdrawer .mlist{transform:none;box-shadow:-8px 0 30px #0007}
@@ -393,6 +399,34 @@ form.add input{flex:1;height:46px;border-radius:10px;border:1px solid var(--line
  .grab{display:block}.pban{height:84px}
  #upd{top:calc(max(env(safe-area-inset-top),var(--safe-area-inset-top,0px)) + 62px)}
 }
+/* small phones */
+@media(max-width:360px){
+ .tc{gap:10px;padding:10px 10px}.ring{width:98px}.ring .time{font-size:24px}
+ .ctl{flex-wrap:nowrap}.ctl .btn{flex:1 1 0;min-width:0;padding:0 4px;font-size:13px;min-height:36px}.ctl .btn.main{min-width:0}
+ .modes button{font-size:12px;padding:4px 4px}
+ .chead .clock{display:none}
+}
+/* keyboard open or landscape phone: keep the chat visible */
+@media(max-width:1000px) and (max-height:560px){
+ .tc{margin:6px 10px 2px;padding:8px 12px;gap:12px}.ring{width:70px}.ring .time{font-size:18px}
+ .tc .modes,.tc .song,.tc .dots{display:none}.tside{gap:6px}.lab{font-size:12.5px}
+ .ctl .btn{min-height:34px;font-size:13px}
+ .chead{height:46px}
+}
+/* phone held sideways: edge to edge like the portrait layout */
+@media(min-width:761px) and (max-height:560px){
+ .wrap{padding:0}.app{border-radius:0;height:100dvh;max-width:none;box-shadow:none}.tbar{display:none}
+ .body{grid-template-columns:230px minmax(0,1fr)}
+}
+/* member list floats over the chat when there isn't room for a third column */
+@media(min-width:761px) and (max-width:1100px){
+ .body{position:relative}.body.mlon{grid-template-columns:280px minmax(0,1fr)}
+ .body.mlon .mlist{position:absolute;top:0;right:0;bottom:0;width:280px;z-index:30;box-shadow:-8px 0 30px #0007}
+ #scrim2{position:absolute;inset:0;z-index:25;background:#000;opacity:0;pointer-events:none;transition:opacity .2s}.body.mlon #scrim2{display:block;opacity:.35;pointer-events:auto}
+}
+@media(min-width:761px) and (max-width:1100px) and (max-height:560px){.body.mlon{grid-template-columns:230px minmax(0,1fr)}}
+.server{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}.server svg{flex:none}
+.cm button{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 </style>
    <section class="view pane" id="v-tasks" hidden aria-label="Tasks">
     <h2>Tonight's tasks</h2>
@@ -1401,7 +1435,7 @@ const FIN={kanade:['...the song is done. i think its a good one','ena','finally!
 const SDONE={kanade:['the melody is done... ill send it to yuki','k sent over the new melody'],mafuyu:['the lyrics are done. ena, its your turn','yuki finished the lyrics'],ena:['the illustration is done! amia, its all yours!','enanan finished the illustration'],mizuki:['mv done~ ♪ uploading now','amia finished the mv']};
 const CELE={kanade:'we did it... thank you everyone',mafuyu:'...its done. that feels warm',ena:'finally! its done!',mizuki:'yay~ ♪ another one done'};
 const CELE1={kanade:'we did it... thank you for staying with me',mafuyu:'...its done. that feels warm',ena:'finally! its done!',mizuki:'yay~ ♪ we did it'};
-function paintSong(){$('song').innerHTML='新曲 #'+song.n+STG.map(x=>'<span class="sp"><b>'+x.jp+'</b><span class="sbar" role="img" aria-label="'+x.en+' '+song.p[x.k]+' of '+N4+'"><i style="width:'+(song.p[x.k]/N4*100)+'%"></i></span></span>').join('')}
+function paintSong(){$('song').innerHTML='<span class="sn">新曲 #'+song.n+'</span>'+STG.map(x=>'<span class="sp"><b>'+x.jp+'</b><span class="sbar" role="img" aria-label="'+x.en+' '+song.p[x.k]+' of '+N4+'"><i style="width:'+(song.p[x.k]/N4*100)+'%"></i></span></span>').join('')}
 function songTick(){const open=STG.map(x=>x.k).filter(k=>song.p[k]<N4);if(!open.length)return;const pr=open.filter(inC),k=rnd(pr.length&&Math.random()<.75?pr:open);song.p[k]++;const v=song.p[k];
  if(v===N4/2&&inC(k))enqueue([[k,HALF[k]]]);
  if(v===N4){const f=FIN[k];if(inC(k)){const a=[[k,f[0]]];if(inC(f[1]))a.push([f[1],f[2]]);enqueue(a)}else if(CALL.length)enqueue([[buddyK(),SDONE[k][1]]])}
@@ -1492,7 +1526,7 @@ function draw(){
  const tx=fmt(left);setIf('t',tx,v=>$('time').textContent=v);
  setIf('p',Math.round(C*(1-left/total)*10)/10,v=>prg.style.strokeDashoffset=v);
  const cur=tasks.find(t=>t.cur&&!t.done);
- setIf('l',mode==='focus'?(cur?'<b>'+esc(cur.t)+'</b> · ':'')+'Focus, session '+(done%S.every+1)+' of '+S.every:label[mode],v=>$('lab').innerHTML=v);
+ setIf('l',mode==='focus'?(cur?'<b>'+esc(cur.t)+'</b>':'')+'Focus, session '+(done%S.every+1)+' of '+S.every:label[mode],v=>$('lab').innerHTML=v);
  setIf('d',Array.from({length:S.every},(_,i)=>'<i class="'+(i<done%S.every||(mode==='long'&&done>0)?'on':'')+'"></i>').join(''),v=>$('dots').innerHTML=v);
  setIf('g',running?'Pause':(left<total?'Resume':'Start'),v=>$('go').textContent=v);
  setIf('ti',(running?tx+' · '+(mode==='focus'?'focus':'break')+' · ':left<total?'⏸ '+tx+' · ':'')+'Nightcord Pomodoro',v=>document.title=v);
@@ -1719,7 +1753,7 @@ function paintMLbtn(){const on=isPhone()?document.body.classList.contains('mdraw
 function mlist(open){if(isPhone()){document.body.classList.toggle('mdrawer',open);const a=$('mlist');a.style.transform='';a.classList.remove('drag');if(open)paintML()}else{document.querySelector('.body').classList.toggle('mlon',open);S.mlist=open;save();if(open)paintML()}paintMLbtn()}
 $('mlbtn').onclick=()=>mlist(isPhone()?!document.body.classList.contains('mdrawer'):!document.querySelector('.body').classList.contains('mlon'));
 $('scrim2').onclick=()=>mlist(false);
-mlReady=true;if(!isPhone()&&(S.mlist??mlWide()))document.querySelector('.body').classList.add('mlon');paintML();paintMLbtn();
+mlReady=true;if(!isPhone()&&mlWide()&&(S.mlist??true))document.querySelector('.body').classList.add('mlon');paintML();paintMLbtn();
 
 /* your reactions */
 const RXSVG='<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="9" cy="10" r="1.3" fill="currentColor"/><circle cx="15" cy="10" r="1.3" fill="currentColor"/><path d="M8 14.2c1 1.5 2.3 2.2 4 2.2s3-.7 4-2.2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>';
