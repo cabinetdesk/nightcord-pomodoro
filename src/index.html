@@ -32,7 +32,18 @@ html.native body{padding:max(env(safe-area-inset-top),var(--safe-area-inset-top,
 .tbar{height:40px;background:var(--side);display:flex;align-items:center;justify-content:flex-end;padding:0 16px;gap:8px;flex:none}
 .tbar i{width:14px;height:14px;border-radius:50%;display:block}
 .body{flex:1;display:grid;grid-template-columns:280px minmax(0,1fr);min-height:0}
-aside{background:var(--side);display:flex;flex-direction:column;overflow-y:auto;border-right:1px solid #ffffff10}
+aside{background:var(--side);display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto;overflow:hidden;border-right:1px solid #ffffff10}
+.apanel{display:flex;flex-direction:column;overflow-y:auto;min-height:0}
+.rail{display:none}
+.ubar{display:flex;align-items:center;gap:10px;padding:10px 12px;background:#00000026;border-top:1px solid #ffffff10}
+.ubar .av{width:36px;height:36px}
+.unm{flex:1;min-width:0;display:flex;flex-direction:column;line-height:1.25}
+.unm b{font-weight:700;font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.unm small{color:var(--dim);font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ugear{border:0;background:none;color:var(--mute);width:40px;height:40px;border-radius:8px;display:grid;place-items:center;cursor:pointer}
+.ugear:hover{background:#ffffff14;color:var(--ink)}
+.menubtn{display:none;border:0;background:none;color:var(--mute);width:44px;height:44px;border-radius:8px;place-items:center;cursor:pointer;margin-right:-4px}
+.scrim{display:none}
 .server{display:flex;align-items:center;gap:8px;padding:18px 22px;font-size:19px;font-weight:500;border-bottom:1px solid #ffffff12}
 .server svg{opacity:.7}
 .chans{display:flex;flex-direction:column;gap:4px;padding:16px 14px 6px}
@@ -66,7 +77,9 @@ aside{background:var(--side);display:flex;flex-direction:column;overflow-y:auto;
 <div class="wrap"><div class="app">
  <div class="tbar" aria-hidden="true"><i style="background:#3ed1ee"></i><i style="background:#f4cf45"></i><i style="background:#ef5199"></i></div>
  <div class="body">
-  <aside>
+  <aside id="drawer">
+   <div class="rail" aria-hidden="true"><span class="rsv"><img src="icon.png" alt="" width="48" height="48"></span></div>
+   <div class="apanel">
    <div class="server">25時、ナイトコードで。<svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M3 5l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></div>
    <nav class="chans" aria-label="Channels">
     <button class="ch" data-v="work" aria-current="true"><span class="ci"></span>作業</button>
@@ -80,7 +93,10 @@ aside{background:var(--side);display:flex;flex-direction:column;overflow-y:auto;
    <div class="sec">&gt; オフライン</div>
    <ul class="vc" id="memoff" aria-label="Not in the call"></ul>
    <p class="hint">Click a member to make them your work buddy, or click someone offline to invite them. Choose "Just my buddy" to study one-on-one. The mic button takes someone out of the call or invites them back.</p>
+   </div>
+   <div class="ubar"><span class="av" id="u-av"></span><span class="unm"><b id="u-nm">you</b><small id="u-st">online</small></span><button class="ugear" id="u-gear" type="button" aria-label="Settings"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M19.4 13a7.5 7.5 0 0 0 0-2l2-1.6a.5.5 0 0 0 .1-.6l-1.9-3.3a.5.5 0 0 0-.6-.2l-2.4 1a7 7 0 0 0-1.7-1l-.4-2.6a.5.5 0 0 0-.5-.4h-3.8a.5.5 0 0 0-.5.4l-.4 2.6a7 7 0 0 0-1.7 1l-2.4-1a.5.5 0 0 0-.6.2L2.5 8.8a.5.5 0 0 0 .1.6l2 1.6a7.5 7.5 0 0 0 0 2l-2 1.6a.5.5 0 0 0-.1.6l1.9 3.3c.1.2.4.3.6.2l2.4-1c.5.4 1.1.7 1.7 1l.4 2.6c0 .2.3.4.5.4h3.8c.2 0 .5-.2.5-.4l.4-2.6a7 7 0 0 0 1.7-1l2.4 1c.2.1.5 0 .6-.2l1.9-3.3a.5.5 0 0 0-.1-.6zM12 15.5a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7z"/></svg></button></div>
   </aside>
+  <div class="scrim" id="scrim"></div>
 
 <style>
 main{display:flex;flex-direction:column;min-height:0;background:var(--main)}
@@ -140,7 +156,7 @@ form.send input::placeholder{color:var(--dim)}
 form.send .ic{display:flex;gap:12px;color:var(--mute);align-items:center}
 </style>
   <main>
-   <header class="chead"><span class="ci"></span><span id="vt">作業</span><span class="clock" id="clock"></span><button class="pinbtn" id="pinbtn" type="button" aria-label="Pinned messages" aria-expanded="false" aria-controls="pinpanel"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M16 3a1 1 0 0 1 .7 1.7L15.4 6l2.6 4.6 1.3-1.3a1 1 0 0 1 1.4 1.4l-3.3 3.3-1.3 4.7a1 1 0 0 1-1.7.4L11 15.7l-5.3 5.3a1 1 0 0 1-1.4-1.4L9.6 14.3 6.2 10.9a1 1 0 0 1 .4-1.7l4.7-1.3L14.6 4.6A1 1 0 0 1 16 3z"/></svg></button>
+   <header class="chead"><button class="menubtn" id="menubtn" type="button" aria-label="Open channels and voice chat" aria-controls="drawer" aria-expanded="false"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button><span class="ci"></span><span id="vt">作業</span><span class="clock" id="clock"></span><button class="pinbtn" id="pinbtn" type="button" aria-label="Pinned messages" aria-expanded="false" aria-controls="pinpanel"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M16 3a1 1 0 0 1 .7 1.7L15.4 6l2.6 4.6 1.3-1.3a1 1 0 0 1 1.4 1.4l-3.3 3.3-1.3 4.7a1 1 0 0 1-1.7.4L11 15.7l-5.3 5.3a1 1 0 0 1-1.4-1.4L9.6 14.3 6.2 10.9a1 1 0 0 1 .4-1.7l4.7-1.3L14.6 4.6A1 1 0 0 1 16 3z"/></svg></button>
    <div class="pinpanel" id="pinpanel" role="dialog" aria-label="Pinned messages" hidden><div class="pph"><b>ピン留めされたメッセージ</b><button type="button" id="pinclose" aria-label="Close pinned messages">✕</button></div><div id="pinlist"></div></div></header>
 
    <section class="view" id="v-work" aria-label="Work channel">
@@ -225,25 +241,49 @@ form.add input{flex:1;height:46px;border-radius:10px;border:1px solid var(--line
 .stats small{color:var(--mute);font-size:13px}
 .fine{color:var(--dim);font-size:13px;margin-top:24px;max-width:640px}
 @media(max-width:760px){
- .app{height:auto;min-height:0}
- .body{grid-template-columns:minmax(0,1fr)}
- aside{border-right:0;border-bottom:1px solid #ffffff12}
- .server{padding:12px 16px;font-size:17px}
- .chans{flex-direction:row;overflow-x:auto;padding:10px 12px 0}
- .ch{flex:none}
- .sec{display:none}
- .cm{margin:8px 12px 0}
- .callbar{padding:0 12px 10px}
- .atpop{margin:0 12px 6px}
- .vc{flex-direction:row;overflow-x:auto;padding:8px 12px 10px}
- .vc li{flex:none;padding:6px 10px}
- .vc .nm small,.hint{display:none}
- #memoff{padding-top:0}
- .tc{margin:12px;gap:16px;justify-content:center}
- .ring{width:150px}.ring .time{font-size:36px}
- .feed{height:380px;flex:none;padding:6px 12px}
- form.send{margin:6px 12px 14px}
- .chead{padding:0 16px}
+ html,body{height:100%}
+ body{display:flex;flex-direction:column;box-sizing:border-box;overflow:hidden}
+ .wrap{padding:0;flex:1;min-height:0;display:flex}
+ .app{flex:1;height:auto;min-height:0;border-radius:0;box-shadow:none;max-width:none}
+ .tbar{display:none}
+ .body{grid-template-columns:minmax(0,1fr);position:relative;overflow:hidden}
+ aside{position:absolute;top:0;bottom:0;left:0;width:min(88vw,380px);z-index:30;grid-template-columns:72px minmax(0,1fr);border-right:0;transform:translateX(-100%);transition:transform .24s ease;box-shadow:8px 0 30px #0000}
+ body.drawer aside{transform:none;box-shadow:8px 0 30px #0007}
+ aside.drag{transition:none}
+ .rail{display:flex;flex-direction:column;align-items:center;gap:8px;padding:12px 0;background:#00000033;grid-row:1/3}
+ .rsv{position:relative;width:48px;height:48px;border-radius:16px;overflow:hidden;display:block}
+ .rsv img{width:100%;height:100%;display:block}
+ .rsv::before{content:"";position:absolute;left:-12px;top:8px;bottom:8px;width:4px;border-radius:0 4px 4px 0;background:var(--ink)}
+ .rail .rsv{overflow:visible}.rail .rsv img{border-radius:16px}
+ .apanel{grid-column:2}
+ .ubar{grid-column:2}
+ .server{padding:16px 14px;font-size:17px}
+ .chans{padding:12px 8px 4px}
+ .sec{padding:12px 16px 4px}
+ .cm{margin:4px 10px 6px}
+ .vc{padding:0 8px}
+ .callbar{padding:6px 10px 10px}
+ .hint{display:none}
+ .scrim{display:block;position:absolute;inset:0;background:#000;opacity:0;pointer-events:none;transition:opacity .24s ease;z-index:25}
+ body.drawer .scrim{opacity:.5;pointer-events:auto}
+ .menubtn{display:grid}
+ .chead{padding:0 6px 0 4px;height:54px;font-size:18px;gap:8px}
+ .chead .clock{font-size:13px}
+ .tc{margin:10px 10px 4px;padding:12px 14px;gap:14px;flex-wrap:nowrap;align-items:center}
+ .ring{width:116px}.ring .time{font-size:28px}
+ .tside{min-width:0;gap:7px}
+ .modes{gap:4px;flex-wrap:nowrap}
+ .modes button{min-height:32px;padding:4px 10px;font-size:13px;white-space:nowrap}
+ .lab{font-size:13px;line-height:1.3}
+ .ctl{gap:6px;flex-wrap:nowrap}
+ .ctl .btn{min-height:38px;padding:0 12px;font-size:14px}
+ .ctl .btn.main{min-width:76px}
+ .feed{flex:1;height:auto;padding:4px 10px}
+ .msg{gap:12px}
+ .msg .av{width:38px;height:38px}
+ .typing{margin:0 14px}
+ form.send{margin:4px 10px 10px}
+ .atpop{margin:0 10px 6px}
  .pane{padding:16px}
 }
 </style>
@@ -1465,6 +1505,23 @@ $('bk-paste').onclick=()=>{const v=$('bk-text').value.trim();if(v)bkLoad(v)};
 document.addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||e.altKey||e.repeat)return;const t=e.target;if(t.closest&&t.closest('input,textarea,select,button,[contenteditable]'))return;if(e.key==='s'||e.key==='S'){$('skip').click()}});
 left=total=S.focus*60;schedTick(true);sync();paintMem();paintCM();paintTasks();paintStats();paintSong();draw();
 stagger();
+/* phone layout: drawer like Discord on mobile */
+const isPhone=()=>matchMedia('(max-width:760px)').matches;
+function drawer(open){document.body.classList.toggle('drawer',open);$('menubtn').setAttribute('aria-expanded',open);const a=$('drawer');a.style.transform='';a.classList.remove('drag')}
+$('menubtn').onclick=()=>drawer(true);$('scrim').onclick=()=>drawer(false);
+$('u-gear').onclick=()=>{document.querySelector('.ch[data-v="settings"]').click()};
+document.querySelectorAll('.ch').forEach(b=>b.addEventListener('click',()=>{if(isPhone())drawer(false)}));
+{let x0=0,y0=0,t0=0,dx=0,mode0=null,w=0;const a=$('drawer'),bd=document.querySelector('.body');
+ bd.addEventListener('touchstart',e=>{if(!isPhone()||e.touches.length>1)return;const t=e.target;if(t.closest('input[type=range],.pinpanel,.atpop'))return;
+  x0=e.touches[0].clientX;y0=e.touches[0].clientY;t0=Date.now();dx=0;mode0='?';w=a.offsetWidth},{passive:true});
+ bd.addEventListener('touchmove',e=>{if(!mode0)return;const x=e.touches[0].clientX-x0,y=e.touches[0].clientY-y0,open=document.body.classList.contains('drawer');
+  if(mode0==='?'){if(Math.abs(x)<10&&Math.abs(y)<10)return;if(Math.abs(y)>Math.abs(x)||(open?x>0:x<0)){mode0=null;return}mode0='h';a.classList.add('drag')}
+  dx=x;const off=open?Math.min(0,x):Math.min(0,x-w);a.style.transform='translateX('+off+'px)';$('scrim').style.opacity=.5*(1+off/w)},{passive:true});
+ bd.addEventListener('touchend',()=>{if(mode0!=='h'){mode0=null;return}mode0=null;const open=document.body.classList.contains('drawer'),v=Math.abs(dx)/(Date.now()-t0);
+  $('scrim').style.opacity='';drawer(open?!(dx<-w*.3||v>.5):(dx>w*.3||v>.5))})}
+let uKey='';function paintU(){const k=(S.uname||'you')+'|'+(S.ucol||'')+'|'+youIn;if(k===uKey)return;uKey=k;$('u-nm').textContent=S.uname||'you';$('u-av').innerHTML=AV.you.replace('#6e6690',S.ucol||'#6e6690');$('u-st').textContent=youIn?'in voice':'online'}
+paintU();setInterval(paintU,1000);
+
 /* android app */
 const NCK=k=>NAME[k]||k;
 function ncWho(){const b=buddyK();return CALL.includes(b)?b:CALL.length?rnd(CALL):null}
@@ -1486,7 +1543,7 @@ function ncOngoing(){if(!window.NC||!NC.timer)return;const lab=mode==='focus'?'F
  if(key===ncKey)return;ncKey=key;clearTimeout(ncOffT);
  if(st==='off'){ncOffT=setTimeout(()=>NC.timer({state:'off'}),1500);return}
  NC.timer({state:st,endAt,leftMs:Math.max(0,left*1000),label:lab})}
-window.NCback=()=>{const w=document.querySelector('.ch[data-v="work"]');const cur=document.querySelector('.ch[aria-current="true"]');if(w&&cur&&cur!==w){w.click();return true}return false};
+window.NCback=()=>{if(document.body.classList.contains('drawer')){drawer(false);return true}const w=document.querySelector('.ch[data-v="work"]');const cur=document.querySelector('.ch[aria-current="true"]');if(w&&cur&&cur!==w){w.click();return true}return false};
 if(window.NC)document.querySelectorAll('.web-only').forEach(e=>e.hidden=true);else{const w=$('s-wnotif');w.checked=S.wnotif&&'Notification' in window&&Notification.permission==='granted';w.onchange=async e=>{if(!e.target.checked){S.wnotif=false;save();return}let p='denied';try{p=await Notification.requestPermission()}catch(x){}S.wnotif=p==='granted';e.target.checked=S.wnotif;save();if(!S.wnotif)sysLine('Notifications are blocked here. You can allow them in your browser settings.')}}
 if(window.NC){document.querySelectorAll('.app-only').forEach(e=>e.hidden=false);$('nc-ver').textContent='v'+NC.version;
  $('s-notif').value=S.notif;$('s-notif').onchange=e=>{S.notif=e.target.value;save();if(S.notif!=='off')NC.permit();if(running){ncDisarm();ncArm()}draw()};

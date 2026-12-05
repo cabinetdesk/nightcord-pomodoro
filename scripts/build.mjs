@@ -39,7 +39,7 @@ fs.mkdirSync('dist', { recursive: true });
 const uri = (f, t) => 'data:' + t + ';base64,' + fs.readFileSync(f).toString('base64');
 let single = fs.readFileSync('src/index.html', 'utf8')
   .replace(/<img src="av\/'\+f\+'\.webp"/, () => '<img src="\'+AVD[f]+\'"')
-  .replace("icon:'icon.png'", () => "icon:'" + uri('src/icon.png', 'image/png') + "'");
+  .replaceAll('icon.png', () => uri('src/icon.png', 'image/png'));
 const avd = '{' + fs.readdirSync('src/av').map(f => JSON.stringify(f.replace('.webp', '')) + ':' + JSON.stringify(uri('src/av/' + f, 'image/webp'))).join(',') + '}';
 single = single.replace('<script>\n{', () => '<script>\nconst AVD=' + avd + ';\n{');
 if (!single.includes("'+AVD[f]+'") || !single.includes('const AVD=')) throw new Error('inlining failed');
