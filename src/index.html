@@ -623,7 +623,7 @@ function post(k,name,col,txt){const f=$('chat');const d=document.createElement('
  if(/\bmic\b/.test(txt))hotMic();if(k!=='you'){snd('msg');maybeReact(d,txt,k,.06);markSeen(String(txt));ncChat(k,txt)}return d}
 const postM=(k,t)=>{const m=KM[k];post(k,m.a,'',t)};
 let Q=[],qt=null,pend=null;const lastT={};const used=new Set();
-const QUIETRE=/busy|dnd|do not disturb|locked in|focus/i;let talkOK=0;
+const QUIETRE=/\bbusy\b/i;let talkOK=0;
 const quiet=()=>!!S.ustat&&QUIETRE.test(S.ustat)&&Date.now()>talkOK;
 function enqueue(a){if(quiet()){a=a.filter(x=>x[0]==='@do');if(!a.length)return}if(!youIn){a.forEach(x=>x[0]==='@do'&&x[1]());a=a.filter(x=>x[0]==='@txt');if(!a.length)return}Q.push(...a);if(!qt)drain()}
 function typing(n,n2){const e=$('typing');if(n){e.querySelector('b').textContent=n2&&n2!==n?n+' and '+n2:n;$('tyv').textContent=n2&&n2!==n?'are':'is';e.classList.add('on')}else e.classList.remove('on')}
@@ -1071,6 +1071,66 @@ const ARCS=[
  [[['ena','i slept at 6am again... my skin is ruined!']],[['mizuki','enanan go to bed earlier tonight~'],['ena','i will! ...probably']],Object.assign([['ena','...its 1am and im still awake. never mind'],['kanade','...same']],{w:()=>{const h=NOW().getHours();return h>=1&&h<5}})],
  [[['kanade','theres a cat sitting outside my window...']],[['kanade','the cat is still there... i think its asleep'],['mizuki','pics or it didnt happen~ ♪']],[['kanade','...its gone. i kind of miss it'],['mafuyu','it might come back.']]]];
 const BCV=[
+ [["mafuyu", "kanade. the rice cooker is beeping."], ["kanade", "...oh. i forgot i started it"], ["mafuyu", "i turned it off. eat when this session ends."], ["kanade", "okay... thank you, mafuyu"]],
+ [["kanade", "mafuyu... the lyric in the second verse. the one about the window"], ["mafuyu", "too much."], ["kanade", "no... i think its perfect. i already wrote the melody around it"], ["mafuyu", "...okay. then keep it."]],
+ [["mafuyu", "you hummed in your sleep last night."], ["kanade", "...i did?"], ["mafuyu", "it was the new melody."], ["kanade", "i should sleep with a recorder on..."]],
+ [["kanade", "its cold... mafuyu, can you close the window"], ["mafuyu", "i closed it an hour ago. youre cold because you havent moved."], ["kanade", "...thats fair"]],
+ [["mafuyu", "kanade, im coming in."], ["@wait", 8000], ["mafuyu", "you were asleep on the keyboard."], ["kanade", "...the track has four thousand empty bars now"], ["mafuyu", "ill make tea."]],
+ [["kanade", "mafuyu... your guide vocals today sounded softer than usual"], ["mafuyu", "...is that bad."], ["kanade", "no. it sounded like you"], ["mafuyu", "...okay."]],
+ [["ena", "k! the colors for the new illustration, warm or cold!"], ["kanade", "...warm. the song is about wanting to go home"], ["ena", "warm it is! i knew it!"]],
+ [["kanade", "ena... on your walk yesterday, did you take the river path"], ["ena", "yeah! there was a cat! i drew it later!"], ["kanade", "...i want to see the cat"], ["ena", "ill post it in the chat after!"]],
+ [["ena", "k, eat something real tonight! not noodles!"], ["kanade", "...mafuyu made curry"], ["ena", "okay that counts! tell her she did good!"]],
+ [["kanade", "i listened to the demo with your rough sketch open"], ["ena", "and?!"], ["kanade", "...it fit. like they were made together"], ["ena", "...well they were! obviously!"]],
+ [["ena", "k, do you ever get tired of making songs"], ["kanade", "...sometimes. but i get more tired when i stop"], ["ena", "...yeah. same with drawing"]],
+ [["kanade", "ena... thank you for walking with me last week. i slept better after"], ["ena", "then were doing it again! no excuses!"]],
+ [["mizuki", "k~ the intro is four seconds longer than the demo ♪"], ["kanade", "...i extended it. sorry"], ["mizuki", "no no~ more room for the title card ♪"]],
+ [["kanade", "mizuki... the dress you were making. did you finish it"], ["mizuki", "almost~ the hem is fighting me ♪"], ["kanade", "...good luck with the hem"]],
+ [["mizuki", "k, you sound sleepy~"], ["kanade", "...i am a little"], ["mizuki", "ill tell yuki~ ♪"], ["kanade", "please dont"]],
+ [["kanade", "mizuki... the cut at the chorus in the last MV. i keep rewatching it"], ["mizuki", "eh~ really ♪"], ["kanade", "it made the song better than i made it"], ["mizuki", "...k. thats a lot to say so casually"]],
+ [["mizuki", "k, if you could live anywhere where would you go~"], ["kanade", "...somewhere quiet. with a good piano"], ["mizuki", "and wifi for the call ♪"], ["kanade", "...and wifi"]],
+ [["kanade", "mizuki... you skipped school again"], ["mizuki", "maybe~ ♪"], ["kanade", "...just make sure you eat lunch"], ["mizuki", "yes k~"]],
+ [["mafuyu", "ena. your posture."], ["ena", "my posture is fine!"], ["mafuyu", "youre hunched over."], ["ena", "...okay maybe a little!"]],
+ [["ena", "mafuyu, what did you think of the new sketch"], ["mafuyu", "the hands are better."], ["ena", "...really?!"], ["mafuyu", "i said it."]],
+ [["mafuyu", "ena. did you eat."], ["ena", "i had cheesecake!"], ["mafuyu", "that isnt food."], ["ena", "it is absolutely food!"]],
+ [["ena", "you could be nicer about my drawings, you know!"], ["mafuyu", "i could. it wouldnt help you."], ["ena", "...ugh. i hate that youre right!"]],
+ [["mafuyu", "your 東美 practice. how is it."], ["ena", "hard! but... im getting there"], ["mafuyu", "...good."], ["ena", "...thanks, mafuyu"]],
+ [["ena", "mafuyu, try this pancake place with me sometime!"], ["mafuyu", "okay."], ["ena", "wait, really? that easily?"], ["mafuyu", "you asked."]],
+ [["mizuki", "yuki~ your voice sounds tired ♪"], ["mafuyu", "im fine."], ["mizuki", "mm~ okay. ill pretend i believe you"]],
+ [["mafuyu", "mizuki. the ribbon you gave me. it came loose."], ["mizuki", "ill fix it~ bring it next time ♪"], ["mafuyu", "...thank you."]],
+ [["mizuki", "yuki, what color would you be if you were a dress~"], ["mafuyu", "...i dont know."], ["mizuki", "hmm~ pale blue, i think ♪"], ["mafuyu", "...okay."]],
+ [["mafuyu", "you went to school today."], ["mizuki", "for once~ ♪ dont sound so surprised"], ["mafuyu", "i didnt."], ["mizuki", "your typing sounded surprised~"]],
+ [["mizuki", "yuki... thanks for that time. you know which one"], ["mafuyu", "...you dont have to thank me."], ["mizuki", "i know. i wanted to"]],
+ [["mafuyu", "mizuki. the storyboard. its good."], ["mizuki", "eh~ a compliment from yuki ♪ im saving this"]],
+ [["mizuki", "enanan~ your new hair clip is cute ♪"], ["ena", "you cant even see it!"], ["mizuki", "you sent a pic in the group chat~"], ["ena", "...that was for everyone, not just you!"]],
+ [["ena", "mizuki, stop sending me cat videos!"], ["mizuki", "but this one looks like you when youre drawing~ ♪"], ["ena", "...okay it does a little"]],
+ [["mizuki", "enanan... you sound nice when youre focused~"], ["ena", "what does that even mean!"], ["mizuki", "you hum~ ♪"], ["ena", "...i do not!"]],
+ [["ena", "mizuki. the dress you showed me. its really good. like really"], ["mizuki", "...enanan, dont say it so seriously, ill get embarrassed"], ["ena", "good! now you know how it feels!"]],
+ [["mizuki", "if you were a dress youd be brown and fluffy~ ♪"], ["ena", "thats just a teddy bear!"], ["mizuki", "exactly~ ♪"]],
+ [["ena", "mizuki... are you actually okay lately"], ["mizuki", "...yeah. better than before. thanks to you"], ["ena", "...okay. good. tell me if that changes!"]],
+ [["ena", "you two sound like an old married couple sometimes!"], ["mafuyu", "...we live together."], ["kanade", "...ena"], ["ena", "im just saying!"]],
+ [["mafuyu", "ena. kanade hasnt eaten. help me."], ["ena", "k! eat! now!"], ["kanade", "...i feel outnumbered"]],
+ [["kanade", "ena, mafuyu... the bridge needs a new image. something cold but gentle"], ["ena", "snow at night!"], ["mafuyu", "...a window with frost."], ["kanade", "...both. thats it"]],
+ [["ena", "mafuyu, k fell asleep didnt she"], ["mafuyu", "yes."], ["ena", "...cover her with something warm!"], ["mafuyu", "already did."]],
+ [["mizuki", "k, yuki~ you two should come shopping with me ♪"], ["kanade", "...outside?"], ["mafuyu", "if kanade goes."], ["mizuki", "two yeses~ ♪"]],
+ [["kanade", "mizuki... mafuyu taught me how to fold laundry properly"], ["mizuki", "domestic k~ ♪"], ["mafuyu", "she still folds it wrong."]],
+ [["mafuyu", "mizuki. kanade wants the MV darker."], ["mizuki", "darker how~"], ["kanade", "...like the moment right before you cry"], ["mizuki", "...okay. i know exactly what you mean"]],
+ [["mizuki", "yuki~ is k actually sleeping or just pretending ♪"], ["mafuyu", "pretending."], ["kanade", "...im resting my eyes"]],
+ [["mizuki", "enanan, k~ group walk this weekend ♪"], ["ena", "only if we stop for cheesecake!"], ["kanade", "...ill come if its not too far"]],
+ [["ena", "mizuki, stop making k laugh, shes supposed to be working!"], ["mizuki", "but her laugh is cute~ ♪"], ["kanade", "...please stop talking about my laugh"]],
+ [["kanade", "ena, mizuki... i watched the MV for the last song again"], ["ena", "and?!"], ["kanade", "...thank you both"], ["mizuki", "k~ youre gonna make enanan cry ♪"], ["ena", "im not crying!"]],
+ [["ena", "k, tell mizuki her storyboard is too cute for this song!"], ["kanade", "...i like it"], ["mizuki", "two against one~ ♪"], ["ena", "ugh, fine!"]],
+ [["mizuki", "yuki, enanan~ matching charm check ♪"], ["mafuyu", "on my bag."], ["ena", "...on my pencil case!"], ["mizuki", "perfect~ ♪"]],
+ [["ena", "mafuyu, mizuki, if you two keep teaming up on me im leaving!"], ["mafuyu", "you wont."], ["mizuki", "you never do~ ♪"], ["ena", "...shut up!"]],
+ [["mafuyu", "ena. mizuki. you two should sleep earlier."], ["ena", "says you!"], ["mizuki", "look whos talking~ ♪"]],
+ [["mizuki", "yuki~ what do you think of enanans new style"], ["mafuyu", "it suits her. dont make it weird."], ["ena", "...wait, really?"], ["mizuki", "too late~ its weird now ♪"]],
+ [["ena", "you guys... i really like this. all of us here"], ["mizuki", "enanan~ getting sentimental ♪"], ["kanade", "...me too, ena"], ["mafuyu", "...me too."]],
+ [["kanade", "if we ever stop making songs... i still want to call like this"], ["mafuyu", "we will."], ["ena", "obviously!"], ["mizuki", "every night at 25:00~ ♪"]],
+ [["mizuki", "group photo when we finish this song~ ♪"], ["ena", "only if i get to pick the angle!"], ["mafuyu", "fine."], ["kanade", "...ill try not to blink"]],
+ [["ena", "who ate the last of the snacks in the sekai!"], ["mizuki", "not me~"], ["mafuyu", "not me."], ["kanade", "...it was me. sorry"]],
+ [["kanade", "...i love you all. i mean it"], ["mizuki", "k~ ♪ ...we love you too"], ["ena", "dont make me cry during a work session!"], ["mafuyu", "...same."]],
+ [["mafuyu", "its quiet tonight."], ["kanade", "...its nice"], ["ena", "dont say that, now itll get loud!"], ["mizuki", "♪♪♪"]],
+ [["mizuki", "if we were a band who would be the leader~"], ["ena", "k!"], ["mafuyu", "kanade."], ["kanade", "...why is it always me"]],
+ [["ena", "one more hour and then we all sleep. deal!"], ["mizuki", "deal~ ♪"], ["mafuyu", "deal."], ["kanade", "...deal"]],
  Object.assign([["mizuki", "its been a whole year since our trip~ ♪"], ["ena", "the zombies... the water spider..."], ["kanade", "...the fireworks"], ["mafuyu", "the sea."]],{w:()=>[6,7].includes(NOW().getMonth())&&NOW().getFullYear()>=2027}),
  Object.assign([["ena", "i reopened the trip sketchbook. one year already!"], ["mizuki", "we should do it again~ ♪ same rules"], ["kanade", "...i want to go back to the manju shop"]],{w:()=>[6,7].includes(NOW().getMonth())&&NOW().getFullYear()>=2027}),
  Object.assign([["mizuki", "fireworks season~ ♪ like on our trip"], ["ena", "no sparkler duels this time! you cheated!"], ["mizuki", "i won fair and square~"]],{w:()=>[6,7].includes(NOW().getMonth())}),
@@ -1875,7 +1935,7 @@ $('send').addEventListener('submit',()=>{if(!replyTo||editMsg)return;const r=rep
 if(window.NC)document.addEventListener('contextmenu',e=>{if(!e.target.closest('input,textarea'))e.preventDefault()});
 
 /* your status: shown in the member list and on your profile; someone notices when it changes */
-const USTAT={"exam": {"re": "exam|final|test|midterm|quiz", "kanade": "{u}... good luck on your exams. were all here", "mafuyu": "exams. dont stay up too late.", "ena": "exam season?! ugh, good luck! you got this!", "mizuki": "finals~ good luck ♪ youll do great"}, "sick": {"re": "\\bsick|\\bill\\b|fever|headache|cold\\b|flu", "kanade": "{u}... please rest. we can work quietly", "mafuyu": "drink water. rest.", "ena": "youre sick?! dont push yourself!", "mizuki": "oh no... take care of yourself, okay"}, "tired": {"re": "tired|sleepy|exhausted|sleep|nap", "kanade": "...you should rest a little if you can", "mafuyu": "if youre tired, sleep.", "ena": "same! ...but seriously, take a break after this!", "mizuki": "sleepy~ same ♪ lets both survive"}, "busy": {"re": "busy|dnd|do not disturb|locked in|focus", "kanade": "...okay. well keep it quiet", "mafuyu": "understood.", "ena": "got it! no distractions!", "mizuki": "locked in~ ill try not to distract you ♪"}, "study": {"re": "study|homework|essay|assignment|revis|cram|reading", "kanade": "lets do our best together", "mafuyu": "okay. ill work with you.", "ena": "study buddy mode! dont slack off!", "mizuki": "ooh~ so diligent ♪ im cheering for you"}, "happy": {"re": "happy|yay|good day|excited|great|:\\)", "kanade": "...thats nice. im glad", "mafuyu": "good.", "ena": "good mood?! nice! its contagious!", "mizuki": "someones in a good mood~ ♪"}, "gen": {"re": ".", "kanade": "...new status. i like it", "mafuyu": "noted.", "ena": "nice status!", "mizuki": "cute status~ ♪"}};
+const USTAT={"exam": {"re": "exam|final|test|midterm|quiz", "kanade": "{u}... good luck on your exams. were all here", "mafuyu": "exams. dont stay up too late.", "ena": "exam season?! ugh, good luck! you got this!", "mizuki": "finals~ good luck ♪ youll do great"}, "sick": {"re": "\\bsick|\\bill\\b|fever|headache|cold\\b|flu", "kanade": "{u}... please rest. we can work quietly", "mafuyu": "drink water. rest.", "ena": "youre sick?! dont push yourself!", "mizuki": "oh no... take care of yourself, okay"}, "tired": {"re": "tired|sleepy|exhausted|sleep|nap", "kanade": "...you should rest a little if you can", "mafuyu": "if youre tired, sleep.", "ena": "same! ...but seriously, take a break after this!", "mizuki": "sleepy~ same ♪ lets both survive"}, "busy": {"re": "\\bbusy\\b", "kanade": "...okay. well keep it quiet", "mafuyu": "understood.", "ena": "got it! no distractions!", "mizuki": "locked in~ ill try not to distract you ♪"}, "study": {"re": "study|homework|essay|assignment|revis|cram|reading", "kanade": "lets do our best together", "mafuyu": "okay. ill work with you.", "ena": "study buddy mode! dont slack off!", "mizuki": "ooh~ so diligent ♪ im cheering for you"}, "happy": {"re": "happy|yay|good day|excited|great|:\\)", "kanade": "...thats nice. im glad", "mafuyu": "good.", "ena": "good mood?! nice! its contagious!", "mizuki": "someones in a good mood~ ♪"}, "gen": {"re": ".", "kanade": "...new status. i like it", "mafuyu": "noted.", "ena": "nice status!", "mizuki": "cute status~ ♪"}};
 {const u=$('s-ustat');u.value=S.ustat||'';let t=null;u.onchange=()=>{const v=u.value.trim().slice(0,60);if(v===S.ustat)return;S.ustat=v;save();paintML();clearTimeout(t);
  if(!v||!youIn||!CALL.length||Math.random()<.25)return;const low=v.toLowerCase(),cat=Object.values(USTAT).find(c=>new RegExp(c.re).test(low));const k=rnd(CALL);
  t=setTimeout(()=>{if(inC(k)){talkOK=Date.now()+8000;}if(inC(k))enqueue([[k,cat[k].replace('{u}... ',S.uname?S.uname+'... ':'')]])},5000+Math.random()*12000)}}
