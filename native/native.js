@@ -2,7 +2,7 @@
 // The page only talks to window.NC, so the same page still works on the web without it.
 import { Capacitor, registerPlugin } from '@capacitor/core';
 import { LocalNotifications } from '@capacitor/local-notifications';
-import { Haptics } from '@capacitor/haptics';
+import { Haptics, ImpactStyle } from '@capacitor/haptics';
 import { App } from '@capacitor/app';
 import { Browser } from '@capacitor/browser';
 import { Filesystem, Directory, Encoding } from '@capacitor/filesystem';
@@ -60,6 +60,7 @@ if (Capacitor.isNativePlatform()) {
     openLiveSettings() { try { return NcNative.openLiveSettings().catch(() => {}); } catch (e) {} },
     keepAwake(on) { try { return NcNative.keepAwake({ on }).catch(() => {}); } catch (e) {} },
     clearChat() { try { return NcNative.clearChat().catch(() => {}); } catch (e) {} },
+    tap() { try { Haptics.impact({ style: ImpactStyle.Light }); } catch (e) {} },
     vibrate(ms) { try { Haptics.vibrate({ duration: ms }); } catch (e) {} },
     async saveFile(name, text) {
       const r = await Filesystem.writeFile({ path: name, data: text, directory: Directory.Cache, encoding: Encoding.UTF8 });

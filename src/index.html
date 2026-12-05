@@ -31,9 +31,12 @@ html.native body{-webkit-user-select:none;user-select:none;-webkit-touch-callout
 .mgrp button+button::before{content:"";position:absolute;top:0;left:58px;right:0;height:1px;background:var(--line)}
 .mgrp button:active,.mgrp button:hover{background:#ffffff0d}.mgrp svg{width:22px;height:22px;flex:none;color:var(--mute)}
 .mpre{display:flex;gap:10px;align-items:center;color:var(--mute);font-size:14px;margin:0 4px 12px;overflow:hidden}.mpre b{color:var(--ink);font-weight:600;flex:none}.mpre span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#replybar{display:flex;align-items:center;gap:8px;margin:0 22px -4px;padding:8px 12px 12px;background:#00000026;border-radius:10px 10px 0 0;font-size:14px;color:var(--mute)}#replybar b{color:var(--ink)}#replybar span{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#replybar button{border:0;background:none;color:var(--mute);font-size:16px;width:32px;height:32px;border-radius:8px;cursor:pointer}
+#replybar,#editbar{display:flex;align-items:center;gap:8px;margin:0 22px -4px;padding:8px 12px 12px;background:#00000026;border-radius:10px 10px 0 0;font-size:14px;color:var(--mute)}#replybar b{color:var(--ink)}#replybar span,#editbar span{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#replybar button,#editbar button{border:0;background:none;color:var(--mute);font-size:16px;width:32px;height:32px;border-radius:8px;cursor:pointer}
 .rref{display:flex;align-items:center;gap:6px;font-size:13.5px;color:var(--mute);margin:-2px 0 2px;overflow:hidden}.rref b{color:var(--ink);font-weight:500;flex:none}.rref span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.rref svg{width:14px;height:14px;flex:none;transform:scaleX(-1) rotate(180deg);opacity:.7}
-@media(max-width:760px){#replybar{margin:0 10px -4px}}
+@media(max-width:760px){#replybar,#editbar{margin:0 10px -4px}}
+.swr{position:absolute;right:-60px;top:50%;transform:translateY(-50%);width:34px;height:34px;border-radius:50%;background:var(--card);display:grid;place-items:center;opacity:0}.swr svg{width:18px;height:18px;color:var(--ink)}
+#chat{overflow-x:hidden}
+.edt{font-size:12px;color:var(--dim);margin-left:4px}.mgrp button.dng{color:#f2777a}.mgrp button.dng svg{color:#f2777a}
 
 select.fsd{display:none}
 .fsel{display:inline-flex;align-items:center;justify-content:space-between;gap:10px;min-width:170px;max-width:100%;height:44px;border-radius:10px;border:1px solid var(--line);background:var(--in);padding:0 12px;font-size:16px;color:var(--ink);cursor:pointer;text-align:left}
@@ -220,6 +223,10 @@ main{display:flex;flex-direction:column;min-height:0;background:var(--main)}
 .btn.main{background:var(--acc);color:#1b1424;font-weight:700;min-width:110px}
 .feed{flex:1;overflow-y:auto;padding:8px 22px 10px;display:flex;flex-direction:column;gap:2px}
 .msg{display:flex;gap:14px;padding:7px 4px;animation:pop .3s ease-out}
+.msg.cont{padding-top:0;margin-top:-4px}.msg.cont>.av{visibility:hidden;height:0}.msg.cont .who,.msg.cont .mb>time{display:none}
+#jump{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 22px 4px;padding:7px 14px;border:0;border-radius:10px;background:var(--acc);color:#1b1424;font:inherit;font-size:14px;cursor:pointer;box-shadow:0 4px 16px #0006}
+#jump b{font-weight:700}
+@media(max-width:760px){#jump{margin:0 10px 4px}}
 .msg .av{width:42px;height:42px}
 .msg .who{font-weight:500;font-size:16px}
 .msg time{font:400 13px "Zen Kaku Gothic New",sans-serif;color:var(--dim);margin-left:10px}
@@ -278,7 +285,7 @@ form.send .ic{display:flex;gap:12px;color:var(--mute);align-items:center}
      </div>
     </div>
     <div class="feed" id="chat" aria-live="polite"></div>
-    <div class="typing" id="typing" aria-hidden="true"><span class="td"><i></i><i></i><i></i></span><span><b></b> is typing...</span></div>
+    <div class="typing" id="typing" aria-hidden="true"><span class="td"><i></i><i></i><i></i></span><span><b></b> <span id="tyv">is</span> typing...</span></div>
     <div class="atpop" id="atpop" role="listbox" aria-label="Mention a member" hidden></div>
     <form class="send" id="send">
      <input id="say" placeholder="メッセージを送信" aria-label="Send a message" maxlength="200" autocomplete="off">
@@ -306,7 +313,7 @@ form.send .ic{display:flex;gap:12px;color:var(--mute);align-items:center}
 .sw{appearance:none;width:52px;height:30px;border-radius:999px;background:#ffffff22;position:relative;cursor:pointer;flex:none;margin:7px 0}
 .sw::after{content:"";position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:var(--ink);transition:transform .2s}
 .sw:checked{background:var(--acc)}.sw:checked::after{transform:translateX(22px)}
-select,input[type=date],#s-uname{height:44px;border-radius:10px;border:1px solid var(--line);background:var(--in);padding:0 10px;font-size:16px;color-scheme:dark}
+select,input[type=date],#s-uname,#s-ustat{height:44px;border-radius:10px;border:1px solid var(--line);background:var(--in);padding:0 10px;font-size:16px;color-scheme:dark}
 *{scrollbar-width:thin;scrollbar-color:#6a608a transparent}
 ::-webkit-scrollbar{width:10px;height:10px}::-webkit-scrollbar-track{background:transparent}
 ::-webkit-scrollbar-thumb{background:#6a608a;border-radius:10px;border:2px solid transparent;background-clip:padding-box}
@@ -475,6 +482,7 @@ form.add input{flex:1;height:46px;border-radius:10px;border:1px solid var(--line
     <h2>You</h2>
     <div class="box">
      <div class="row"><label for="s-uname">Your name</label><input id="s-uname" type="text" maxlength="20" placeholder="you" autocomplete="nickname"></div>
+     <div class="row"><label for="s-ustat">Your status</label><input id="s-ustat" type="text" maxlength="60" placeholder="studying for finals" autocomplete="off"></div>
      <div class="row"><label for="s-ucol">Your colour</label><select id="s-ucol"><option value="#6e6690">Dusk purple</option><option value="#bb6688">Rose</option><option value="#8888cc">Lavender</option><option value="#ccaa88">Sand</option><option value="#ddaacc">Pink</option><option value="#5a8a9a">Teal</option><option value="#555566">Night grey</option></select></div>
      <div class="row"><label for="s-ubd">Your birthday <small style="color:var(--dim)">(year is ignored)</small></label><input id="s-ubd" type="date"></div>
      <div class="row"><label for="s-city">Your city</label><select id="s-city"><option value="dublin">Dublin, Ireland</option><option value="daegu">Daegu, South Korea</option></select></div>
@@ -549,7 +557,7 @@ const MICOFF='<svg width="16" height="18" viewBox="0 0 16 18" aria-hidden="true"
 const MIC='<svg width="14" height="18" viewBox="0 0 14 18" aria-hidden="true"><rect x="4" y="1" width="6" height="10" rx="3" fill="currentColor"/><path d="M1.5 8a5.5 5.5 0 0 0 11 0M7 13.5V17M4 17h6" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>';
 const CI='<svg class="hash" width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 3.5 7.5 20.5M16.5 3.5l-2 17M4 8.5h17M3 15.5h17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
 document.querySelectorAll('.ci').forEach(e=>e.outerHTML=CI);
-const D={focus:25,short:5,long:15,every:4,auto:false,sound:'bell',vol:.6,acc:'kanade',solo:false,uname:'',ucol:'#6e6690',city:'dublin',wx:'auto',sfx:true,amb:'auto',focusMode:false,sched:false,schedBuddy:true,call:['kanade','mafuyu','ena','mizuki'],notif:'all',vib:'medium',wnotif:false,ambVol:.5,accent:'buddy',awake:false,deaf:false,buzz:false};
+const D={focus:25,short:5,long:15,every:4,auto:false,sound:'bell',vol:.6,acc:'kanade',solo:false,uname:'',ucol:'#6e6690',city:'dublin',wx:'auto',sfx:true,amb:'auto',focusMode:false,sched:false,schedBuddy:true,call:['kanade','mafuyu','ena','mizuki'],notif:'all',vib:'medium',wnotif:false,ambVol:.5,accent:'buddy',awake:false,deaf:false,buzz:false,ustat:''};
 const store={get(k,d){try{const v=localStorage.getItem('nc25-'+k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem('nc25-'+k,JSON.stringify(v))}catch(e){}}};
 const FIRST=store.get('set',null)===null;var mlReady=false;
 const S=Object.assign({},D,store.get('set',{}));if(!Array.isArray(S.call)||!S.call.length)S.call=D.call.slice();
@@ -572,18 +580,27 @@ const ATRE=/@(えななん|雪|amia|enanan|kanade|mafuyu|mizuki|yuki|ena|k)(?![a
 const ATK={'えななん':'ena','雪':'mafuyu',amia:'mizuki',enanan:'ena',kanade:'kanade',mafuyu:'mafuyu',mizuki:'mizuki',yuki:'mafuyu',ena:'ena',k:'kanade'};
 function mk(p,txt){let i=0;txt=String(txt);for(const m of txt.matchAll(ATRE)){p.append(txt.slice(i,m.index));const sp=document.createElement('span');sp.className='ment';sp.textContent='@'+NAME[ATK[m[1].toLowerCase()]];p.append(sp);i=m.index+m[0].length}p.append(txt.slice(i))}
 const atOf=t=>{const m=String(t).match(new RegExp(ATRE.source,'i'));return m?ATK[m[1].toLowerCase()]:null};
+function nearBottom(f){return f.scrollHeight-f.scrollTop-f.clientHeight<90}
+let unseen=0;
+function stick(f,atB){if(atB||!f.clientHeight){f.scrollTop=f.scrollHeight;return}unseen++;paintJump()}
+function paintJump(){let b=document.getElementById('jump');if(!unseen){if(b)b.hidden=true;return}if(!b){b=document.createElement('button');b.type='button';b.id='jump';b.onclick=()=>{const f=$('chat');f.scrollTo({top:f.scrollHeight,behavior:'smooth'});unseen=0;paintJump()};$('typing').before(b)}
+ b.hidden=false;b.innerHTML='<span>'+unseen+' new message'+(unseen>1?'s':'')+'</span><b>Jump to present</b>'}
+// Discord-style grouping: same person within 5 minutes shares one header
+function groupMsg(f,d,k){let p=f.lastElementChild;while(p&&p.classList.contains('rref'))p=p.previousElementSibling;
+ if(!p||!p.classList.contains('msg'))return;const nk=k||'';
+ const same=p.dataset.k?p.dataset.k===nk:false;if(same&&Date.now()-(+p.dataset.ts||0)<5*60e3)d.classList.add('cont')}
 function post(k,name,col,txt){const f=$('chat');const d=document.createElement('div');d.className='msg';d.dataset.k=k;
  d.innerHTML='<div class="av">'+(k==='you'?AV.you.replace('#6e6690',S.ucol||'#6e6690'):AV[k])+'</div><div class="mb"><span class="who"></span><time></time><p></p></div>';
  d.querySelector('.who').textContent=name;d.querySelector('.who').style.color=col||'';d.querySelector('time').textContent='今日 '+hh(new Date());mk(d.querySelector('p'),txt);
- f.appendChild(d);f.scrollTop=f.scrollHeight;
+ const atB=nearBottom(f)||k==='you';groupMsg(f,d,k);f.appendChild(d);stick(f,atB);
  if(/\bmic\b/.test(txt))hotMic();if(k!=='you'){snd('msg');maybeReact(d,txt,k,.06);markSeen(String(txt));ncChat(k,txt)}return d}
 const postM=(k,t)=>{const m=KM[k];post(k,m.a,'',t)};
 let Q=[],qt=null,pend=null;const lastT={};const used=new Set();
 function enqueue(a){if(!youIn){a.forEach(x=>x[0]==='@do'&&x[1]());a=a.filter(x=>x[0]==='@txt');if(!a.length)return}Q.push(...a);if(!qt)drain()}
-function typing(n){const e=$('typing');if(n){e.querySelector('b').textContent=n;e.classList.add('on')}else e.classList.remove('on')}
+function typing(n,n2){const e=$('typing');if(n){e.querySelector('b').textContent=n2&&n2!==n?n+' and '+n2:n;$('tyv').textContent=n2&&n2!==n?'are':'is';e.classList.add('on')}else e.classList.remove('on')}
 function drain(){while(Q.length){const q0=Q[0][0];if(q0==='@do'){Q.shift()[1]();continue}if(q0==='@wait'){const w=Q.shift()[1];typing(null);qt=setTimeout(drain,w);return}if(q0!=='@file'&&q0!=='@txt'&&q0!=='nc'&&q0!=='@wait'&&!present.has(q0)){Q.shift();continue}break}if(!Q.length){qt=null;typing(null);return}const[k0,t0]=Q[0],sp=(k0==='@file'||k0==='@txt')?(t0&&t0.k||'kanade'):k0;
  if(!KM[sp]){Q.shift();qt=setTimeout(drain,0);return}
- typing(KM[sp].a);const ms=k0==='@file'?1400:Math.min(2200,700+String(k0==='@txt'?t0.t:t0).length*28);
+ {const q1=Q.find((x,i)=>i>0&&typeof x[0]==='string'&&x[0][0]!=='@'&&x[0]!==sp&&present.has(x[0]));typing(KM[sp].a,q1&&Math.random()<.6?KM[q1[0]].a:null)}const ms=k0==='@file'?1400:Math.min(2200,700+String(k0==='@txt'?t0.t:t0).length*28);
  qt=setTimeout(()=>{const[k,t]=Q.shift();typing(null);if(k==='@file')postFile(t);else if(k==='@txt')postM(t.k,t.t);else{const ty=Math.random()<(TYPO[k]||0)&&!/[*{]/.test(t)?typo(t):null;const an=ANS[t];if(an&&inC(an[0])&&an[0]!==k&&Math.random()<.85)Q.unshift(an);if(ty){postM(k,ty[0]);Q.unshift([k,ty[1]])}else postM(k,t)}qt=setTimeout(drain,450)},ms)}
 function buddyK(){return S.acc!=='nc'&&inC(S.acc)?S.acc:rnd(CALL)}
 function buddy(){return KM[buddyK()]}
@@ -711,7 +728,7 @@ function thread(kind){
  if(S.acc!=='nc'){const mine=pool.filter(t=>t.o.concat(t.c).some(l=>l[0]===S.acc));if(mine.length)pool=mine}
  if(pool.length>1&&lastT[kind])pool=pool.filter(t=>t.id!==lastT[kind]);const t=rnd(pool);used.add(t.id);lastT[kind]=t.id;const x=play(t);pend={kind,c:x.c};return true}
 function closeThread(kind){if(pend&&pend.kind===kind){const c=pend.c.filter(([k,x])=>okLine(k,x));pend=null;if(c.length){enqueue(c);return true}return false}pend=null;return false}
-$('send').onsubmit=e=>{e.preventDefault();const v=$('say').value.trim();if(!v)return;if(!youIn)joinCall();const el=post('you',S.uname||'you','',v);$('say').value='';closeAt();const at=atOf(v);if(at)atYou(at,v);else reply(v);maybeReact(el,v,'you',.4)};
+$('send').onsubmit=e=>{e.preventDefault();const v=$('say').value.trim();if(!v)return;if(editMsg){applyEdit(v);return}if(!youIn)joinCall();const el=post('you',S.uname||'you','',v);$('say').value='';closeAt();const at=atOf(v);if(at)atYou(at,v);else reply(v);maybeReact(el,v,'you',.4)};
 
 /* extra scenes */
 const NOW=()=>new Date();
@@ -805,7 +822,7 @@ const FILES=['MIXrough03.mp3','demo_newsong.mp3','melody_idea_25.mp3','bridge_te
 function postFile(o){o=o&&o.name?o:{k:'kanade',name:rnd(FILES),size:(5+Math.random()*3).toFixed(1)+'MB MP3'};const f=$('chat'),d=document.createElement('div');d.className='msg';
  d.innerHTML='<div class="av">'+AV[o.k]+'</div><div class="mb"><span class="who">'+KM[o.k].a+'</span><time></time><div class="file"><svg width="30" height="38" viewBox="0 0 30 38" aria-hidden="true"><path d="M2 2h17l9 9v25H2z" fill="none" stroke="currentColor" stroke-width="2"/><path d="M19 2v9h9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M13 29a3 3 0 1 1 0-.1V17l7-2v3l-7 2" fill="none" stroke="currentColor" stroke-width="1.8"/></svg><span class="fn"><b></b><small></small></span><svg width="22" height="14" viewBox="0 0 22 14" aria-hidden="true"><path d="M2 2h18M3 6h16L11 13z" fill="currentColor" stroke="currentColor" stroke-width="1.5"/></svg></div></div>';
  d.querySelector('time').textContent='今日 '+hh(NOW());d.querySelector('.fn b').textContent=o.name;d.querySelector('.fn small').textContent=o.size;snd('msg');
- f.appendChild(d);f.scrollTop=f.scrollHeight}
+ const atB=nearBottom(f);f.appendChild(d);stick(f,atB)}
 const FILEREACT={mafuyu:'ill listen to it',ena:'ooh... ill listen while i draw',mizuki:'yay new demo ♪ downloading~'};
 function shareDemo(){if(!inC('kanade'))return;enqueue([['kanade',CALL.length===1?'i uploaded the new demo... listen whenever you want':'i uploaded the new demo'],['@file','']]);CALL.filter(x=>x!=='kanade').forEach(x=>enqueue([[x,FILEREACT[x]]]))}
 
@@ -875,7 +892,7 @@ function hangUp(){if(!youIn)return;if(running)$('go').click();ensureAudio();cons
  Q.length=0;enqueue([...sayers().map(k=>[k,set[k]]),['@do',()=>{youIn=false;typing(null);snd('leave');sysLine('you left the call');paintHang()}]])}
 function joinCall(){if(youIn)return;youIn=true;ensureAudio();snd('join');sysLine('you joined the call');paintHang();enqueue(sayers().map(k=>[k,WB[k]]))}
 /* === presence, sounds, reactions, typos, song, ambient, rare === */
-function sysLine(t){const f=$('chat'),d=document.createElement('div');d.className='sysl';d.textContent=t;f.appendChild(d);f.scrollTop=f.scrollHeight}
+function sysLine(t){const f=$('chat'),d=document.createElement('div');d.className='sysl';d.textContent=t;const atB=nearBottom(f);f.appendChild(d);stick(f,atB)}
 function arrive(k,manual,back){if(present.has(k))return;if(AW[k]){if(manual)sysLine(NAME[k]+' is '+WHERE[AW[k]]);return}present.add(k);sync();paintMem();snd('join');sysLine(NAME[k]+' joined the call');
  if(!greeted){greeted=true;setTimeout(greet,900);if(S.uname&&Math.random()<.5)setTimeout(()=>{if(present.has(k))enqueue([[k,nm(NMHI[k])]])},2600);return}
  enqueue([[k,back&&BACK[k][back]||JOIN[k]]]);if(k==='kanade'&&back==='dad'&&present.has('mafuyu')&&[10,11,12,1,2,3].includes(NOW().getMonth()+1)&&Math.random()<.5){enqueue([['mafuyu','you brought him the cardigan. good']]);return}if(PEND[k])flushPend(k);if(S.ubd&&S.ubd===md(NOW())&&!UBS.has(k)){UBS.add(k);enqueue([[k,UBD[k]]]);return}const o=CALL.filter(x=>x!==k);if(o.length&&Math.random()<.6){const r=rnd(o);enqueue([[r,JR[k][r]],[k,JA[k][r]]])}}
@@ -1674,6 +1691,7 @@ function openPins(on){$('pinpanel').hidden=!on;$('pinbtn').setAttribute('aria-ex
 $('pinbtn').onclick=()=>openPins($('pinpanel').hidden);$('pinclose').onclick=()=>{openPins(false);$('pinbtn').focus()};
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('pinpanel').hidden){openPins(false);$('pinbtn').focus()}});
 document.addEventListener('click',e=>{if(!$('pinpanel').hidden&&!e.target.closest('#pinpanel,#pinbtn'))openPins(false)});
+$('chat').addEventListener('scroll',()=>{if(unseen&&nearBottom($('chat'))){unseen=0;paintJump()}},{passive:true});
 $('chat').addEventListener('click',e=>{const b=e.target.closest('.mpin');if(b){const m=b.closest('.msg');togglePin(m);if(!m.classList.contains('pinned')){m.classList.remove('tap');m.classList.add('just');b.blur();m.addEventListener('mouseleave',()=>m.classList.remove('just'),{once:true});setTimeout(()=>m.classList.remove('just'),4000)}return}const m=e.target.closest('.msg');if(m&&matchMedia('(hover:none)').matches){document.querySelectorAll('#chat .msg.tap').forEach(x=>x!==m&&x.classList.remove('tap'));m.classList.toggle('tap')}});
 restoreHist();
 new MutationObserver(ms=>{ms.forEach(r=>r.addedNodes.forEach(n=>{if(n.nodeType===1&&(n.classList.contains('msg')||n.classList.contains('sysl')))decorate(n)}));saveHist()}).observe($('chat'),{childList:true,subtree:true});
@@ -1699,13 +1717,13 @@ function drawer(open){document.body.classList.toggle('drawer',open);$('menubtn')
 $('menubtn').onclick=()=>drawer(true);$('scrim').onclick=()=>drawer(false);
 $('u-gear').onclick=()=>{document.querySelector('.ch[data-v="settings"]').click()};
 document.querySelectorAll('.ch').forEach(b=>b.addEventListener('click',()=>{if(isPhone())drawer(false)}));
-{let x0=0,y0=0,t0=0,dx=0,mode0=null,w=0,side=null;const bd=document.querySelector('.body');
+{let x0=0,y0=0,t0=0,dx=0,mode0=null,w=0,side=null,onMsg=false;const bd=document.querySelector('.body');
  const el=()=>side==='L'?$('drawer'):$('mlist'),scr=()=>side==='L'?$('scrim'):$('scrim2');
  bd.addEventListener('touchstart',e=>{if(!isPhone()||e.touches.length>1)return;const t=e.target;if(t.closest('input[type=range],.pinpanel,.atpop,.rxpick'))return;
-  x0=e.touches[0].clientX;y0=e.touches[0].clientY;t0=Date.now();dx=0;mode0='?';side=null},{passive:true});
+  x0=e.touches[0].clientX;y0=e.touches[0].clientY;t0=Date.now();dx=0;mode0='?';side=null;onMsg=!!t.closest('#chat .msg')&&x0<innerWidth-36},{passive:true});
  bd.addEventListener('touchmove',e=>{if(!mode0)return;const x=e.touches[0].clientX-x0,y=e.touches[0].clientY-y0,L=document.body.classList.contains('drawer'),Rr=document.body.classList.contains('mdrawer');
   if(mode0==='?'){if(Math.abs(x)<10&&Math.abs(y)<10)return;if(Math.abs(y)>Math.abs(x)){mode0=null;return}
-   if(L)side=x<0?'L':null;else if(Rr)side=x>0?'R':null;else side=x>0?'L':'R';if(!side){mode0=null;return}mode0='h';w=el().offsetWidth;el().classList.add('drag')}
+   if(L)side=x<0?'L':null;else if(Rr)side=x>0?'R':null;else side=x>0?'L':(onMsg?null:'R');if(!side){mode0=null;return}mode0='h';w=el().offsetWidth;el().classList.add('drag')}
   dx=x;const open=side==='L'?L:Rr;let off;
   if(side==='L')off=open?Math.min(0,x):Math.min(0,x-w);else off=open?Math.max(0,x):Math.max(0,w+x);
   el().style.transform='translateX('+off+'px)';scr().style.opacity=.5*(1-Math.abs(off)/w)},{passive:true});
@@ -1726,12 +1744,12 @@ function statusOf(k){if(AW[k]&&S.call.includes(k)){const a=AWST[AW[k]];return ty
 const MLAV=k=>k==='you'?AV.you.replace('#6e6690',S.ucol||'#6e6690'):AV[k];
 function paintML(){const on=P.filter(m=>present.has(m.k)),off=P.filter(m=>!present.has(m.k));
  const it=(k,nm,st,o,col)=>'<button type="button" class="mli'+(o?'':' off')+'" data-k="'+k+'"><span class="av">'+MLAV(k)+'<span class="dot'+(o?'':' offl')+'"></span></span><span class="nm"><b'+(col?' style="color:'+col+'"':'')+'>'+esc(nm)+'</b>'+(st?'<small>'+esc(st)+'</small>':'')+'</span></button>';
- const you=it('you',S.uname||'you',youIn?'in the call':'',true,S.ucol&&S.ucol!=='#6e6690'?S.ucol:'');
+ const you=it('you',S.uname||'you',S.ustat||(youIn?'in the call':''),true,S.ucol&&S.ucol!=='#6e6690'?S.ucol:'');
  $('mlbody').innerHTML='<div class="mlg">オンライン — '+(on.length+1)+'</div>'+you+on.map(m=>it(m.k,NAME[m.k],statusOf(m.k),true,m.c)).join('')+(off.length?'<div class="mlg">オフライン — '+off.length+'</div>'+off.map(m=>it(m.k,NAME[m.k],statusOf(m.k),false)).join(''):'')}
 $('mlbody').addEventListener('click',e=>{const b=e.target.closest('.mli');if(b)openProf(b.dataset.k)});
 setInterval(()=>{if(!document.hidden)paintML()},60e3);
 let profClose=null;
-function openProf(k){if(profClose)profClose();const you=k==='you',m=KM[k],o=you||present.has(k),col=you?(S.ucol||'#6e6690'):m.c,pr=PROF[k],st=you?(youIn?'in the call':''):statusOf(k);
+function openProf(k){if(profClose)profClose();const you=k==='you',m=KM[k],o=you||present.has(k),col=you?(S.ucol||'#6e6690'):m.c,pr=PROF[k],st=you?(S.ustat||(youIn?'in the call':'')):statusOf(k);
  const w=document.createElement('div');w.className='pwrap';w.setAttribute('role','dialog');w.setAttribute('aria-modal','true');w.setAttribute('aria-label',(you?(S.uname||'you'):NAME[k])+' profile');
  w.innerHTML='<div class="pcard"><div class="pban" style="background:linear-gradient(135deg,'+col+','+col+'99)"></div><div class="phead"><div class="pav"><span class="av">'+MLAV(k)+'</span><span class="dot'+(o?'':' offl')+'"></span></div></div>'
  +'<div class="pbody"><div class="pname"></div><div class="puser"></div>'+(st?'<div class="pstat"></div>':'')
@@ -1773,7 +1791,7 @@ document.addEventListener('click',e=>{if(rxPick&&!e.target.closest('.rxpick,.mrx
 $('chat').addEventListener('click',e=>{const b=e.target.closest('.mrx');if(b){e.stopPropagation();const r=b.getBoundingClientRect();openRx(b.closest('.msg'),r.left+r.width/2,r.top);return}
  const c=e.target.closest('.rx span');if(c){e.stopPropagation();myReact(c.closest('.msg'),c.dataset.e)}},true);
 {let lp=null,sx=0,sy=0,fired=false;const chat=$('chat');
- chat.addEventListener('touchstart',e=>{const m=e.target.closest('.msg');if(!m||e.touches.length>1)return;fired=false;sx=e.touches[0].clientX;sy=e.touches[0].clientY;clearTimeout(lp);lp=setTimeout(()=>{fired=true;if(navigator.vibrate)try{navigator.vibrate(15)}catch(x){}msgMenu(m)},420)},{passive:true});
+ chat.addEventListener('touchstart',e=>{const m=e.target.closest('.msg');if(!m||e.touches.length>1)return;fired=false;sx=e.touches[0].clientX;sy=e.touches[0].clientY;clearTimeout(lp);lp=setTimeout(()=>{fired=true;tap();msgMenu(m)},420)},{passive:true});
  chat.addEventListener('touchmove',e=>{if(Math.abs(e.touches[0].clientX-sx)>10||Math.abs(e.touches[0].clientY-sy)>10)clearTimeout(lp)},{passive:true});
  chat.addEventListener('touchend',e=>{clearTimeout(lp);if(fired){e.preventDefault();fired=false}});
  chat.addEventListener('contextmenu',e=>{const m=e.target.closest('.msg');if(m){e.preventDefault();if(!mmClose)msgMenu(m)}})}
@@ -1782,31 +1800,55 @@ new MutationObserver(ms=>ms.forEach(r=>r.addedNodes.forEach(n=>{if(n.nodeType===
 
 /* message menu (long-press on phones, right-click on desktop), like Discord */
 const MI={"reply": "<path d=\"M10 7 4 12l6 5M4.5 12H14a6 6 0 0 1 6 6v1\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/>", "at": "<circle cx=\"12\" cy=\"12\" r=\"3.6\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.2\"/><path d=\"M15.6 12v1.5a2.5 2.5 0 0 0 5 0V12a8.6 8.6 0 1 0-3.4 6.8\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.2\" stroke-linecap=\"round\"/>", "copy": "<rect x=\"8\" y=\"8\" width=\"12\" height=\"12\" rx=\"2.5\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.2\"/><path d=\"M16 5.5A2 2 0 0 0 14 4H6a2 2 0 0 0-2 2v8a2 2 0 0 0 1.5 1.9\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.2\" stroke-linecap=\"round\"/>", "pin": "<path fill=\"currentColor\" d=\"M16 3a1 1 0 0 1 .7 1.7L15.4 6l2.6 4.6 1.3-1.3a1 1 0 0 1 1.4 1.4l-3.3 3.3-1.3 4.7a1 1 0 0 1-1.7.4L11 15.7l-5.3 5.3a1 1 0 0 1-1.4-1.4L9.6 14.3 6.2 10.9a1 1 0 0 1 .4-1.7l4.7-1.3L14.6 4.6A1 1 0 0 1 16 3z\"/>", "prof": "<circle cx=\"12\" cy=\"8\" r=\"4\" fill=\"currentColor\"/><path d=\"M4 20c.8-4 4-6 8-6s7.2 2 8 6z\" fill=\"currentColor\"/>"};const mi=k=>'<svg viewBox="0 0 24 24" aria-hidden="true">'+MI[k]+'</svg>';
-let mmClose=null,replyTo=null;
+let mmClose=null,replyTo=null,editMsg=null;const tap=()=>{if(window.NC&&NC.tap)NC.tap()};MI.edit='<path d="M4 20h4l10.5-10.5a2.1 2.1 0 0 0-4-4L4 16z" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/>';MI.del='<path d="M5 7h14M10 7V5h4v2M7 7l1 12h8l1-12" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>';
 function sheetDrag(card,close){let y0=null,dy=0;card.addEventListener('touchstart',e=>{if(card.scrollTop>0)return;y0=e.touches[0].clientY;dy=0},{passive:true});
  card.addEventListener('touchmove',e=>{if(y0===null)return;dy=Math.max(0,e.touches[0].clientY-y0);if(dy>0){card.style.transition='none';card.style.transform='translateY('+dy+'px)'}},{passive:true});
  card.addEventListener('touchend',()=>{if(y0===null)return;y0=null;card.style.transition='';card.style.transform='';if(dy>90)close()})}
 function msgKey(m){const w=m.querySelector('.who');return m.dataset.k||WHOK[w&&w.textContent]||(w&&w.textContent===(S.uname||'you')?'you':null)}
-function msgMenu(m){if(mmClose)mmClose();closeRx();const k=msgKey(m),w=m.querySelector('.who'),txt=(m.querySelector('.mb p')||{}).textContent||'',pinned=m.classList.contains('pinned');
+function ptext(m){const p=m.querySelector('.mb p');return p?[...p.childNodes].filter(n=>!(n.classList&&n.classList.contains('edt'))).map(n=>n.textContent).join(''):''}
+function msgMenu(m){if(mmClose)mmClose();closeRx();const k=msgKey(m),w=m.querySelector('.who'),txt=ptext(m),pinned=m.classList.contains('pinned');
  const mine=new Set([...m.querySelectorAll('.rx span.mine')].map(x=>x.dataset.e));
  const wr=document.createElement('div');wr.className='mwrap';wr.setAttribute('role','dialog');wr.setAttribute('aria-modal','true');wr.setAttribute('aria-label','Message options');
  wr.innerHTML='<div class="msheet"><div class="grab" aria-hidden="true"></div><div class="mpre"><b></b><span></span></div><div class="mrxrow">'+RXME.map(e=>'<button type="button" data-e="'+e+'" aria-label="React '+e+'"'+(mine.has(e)?' class="mine"':'')+'>'+e+'</button>').join('')+'</div>'
   +'<div class="mgrp"><button type="button" data-a="reply">'+mi('reply')+'Reply</button>'+(k&&k!=='you'?'<button type="button" data-a="at">'+mi('at')+'Mention</button><button type="button" data-a="prof">'+mi('prof')+'View Profile</button>':'')+'</div>'
-  +'<div class="mgrp"><button type="button" data-a="copy">'+mi('copy')+'Copy Text</button><button type="button" data-a="pin">'+mi('pin')+(pinned?'Unpin Message':'Pin Message')+'</button></div></div>';
+  +'<div class="mgrp"><button type="button" data-a="copy">'+mi('copy')+'Copy Text</button><button type="button" data-a="pin">'+mi('pin')+(pinned?'Unpin Message':'Pin Message')+'</button></div>'
+  +(k==='you'?'<div class="mgrp"><button type="button" data-a="edit">'+mi('edit')+'Edit Message</button><button type="button" data-a="del" class="dng">'+mi('del')+'Delete Message</button></div>':'')+'</div>';
  wr.querySelector('.mpre b').textContent=w?w.textContent:'';wr.querySelector('.mpre span').textContent=txt;
  const close=()=>{wr.classList.remove('in');mmClose=null;setTimeout(()=>wr.remove(),260)};mmClose=close;
- wr.onclick=e=>{if(e.target===wr){close();return}const r=e.target.closest('[data-e]');if(r){myReact(m,r.dataset.e);close();return}const a=e.target.closest('[data-a]');if(!a)return;close();const A=a.dataset.a;
-  if(A==='reply'){replyTo={who:w?w.textContent:'',col:w?w.style.color:'',txt};paintReply();$('say').focus()}
+ wr.onclick=e=>{if(e.target===wr){close();return}const r=e.target.closest('[data-e]');if(r){tap();myReact(m,r.dataset.e);close();return}const a=e.target.closest('[data-a]');if(!a)return;close();const A=a.dataset.a;
+  if(A==='reply')startReply(m)
   else if(A==='at'){const i=$('say');i.value=(i.value?i.value.replace(/\s*$/,' '):'')+'@'+NAME[k]+' ';i.focus()}
   else if(A==='prof')openProf(k);
   else if(A==='copy'){try{navigator.clipboard.writeText(txt)}catch(x){}}
-  else if(A==='pin')togglePin(m)};
+  else if(A==='pin')togglePin(m)
+  else if(A==='edit'){editMsg=m;replyTo=null;paintReply();const i=$('say');i.value=txt;i.focus();paintEdit()}
+  else if(A==='del')ncConfirm('Delete message?','Are you sure you want to delete this message?','Delete',()=>{if(m.classList.contains('pinned'))togglePin(m);const n=m.nextElementSibling;if(n&&n.classList.contains('cont')&&!m.classList.contains('cont'))n.classList.remove('cont');m.remove();saveHist()})};
  document.body.appendChild(wr);requestAnimationFrame(()=>requestAnimationFrame(()=>wr.classList.add('in')));sheetDrag(wr.querySelector('.msheet'),close);const sh=wr.querySelector('.msheet');sh.tabIndex=-1;sh.style.outline='none';sh.focus()}
+function startReply(m){const w=m.querySelector('.who');editMsg=null;paintEdit();replyTo={who:w?w.textContent:'',col:w?w.style.color:'',txt:ptext(m)};paintReply();$('say').focus()}
+// swipe a message to the left to reply (phones)
+{let sx=0,sy=0,m=null,dx=0,mode=null,armed=false;const chat=$('chat'),RI='<span class="swr" aria-hidden="true"><svg viewBox="0 0 24 24">'+MI.reply+'</svg></span>';
+ chat.addEventListener('touchstart',e=>{const t=e.target.closest('.msg');if(!t||!isPhone()||e.touches.length>1)return;sx=e.touches[0].clientX;sy=e.touches[0].clientY;if(sx>innerWidth-36)return;m=t;dx=0;mode='?';armed=false},{passive:true});
+ chat.addEventListener('touchmove',e=>{if(!m)return;const x=e.touches[0].clientX-sx,y=e.touches[0].clientY-sy;
+  if(mode==='?'){if(Math.abs(x)<8&&Math.abs(y)<8)return;if(Math.abs(y)>Math.abs(x)||x>0){m=null;mode=null;return}mode='h';if(!m.querySelector('.swr'))m.insertAdjacentHTML('beforeend',RI)}
+  dx=Math.max(-90,Math.min(0,x));m.style.transform='translateX('+dx+'px)';const ic=m.querySelector('.swr');if(ic)ic.style.opacity=Math.min(1,-dx/60);
+  if(dx<-60&&!armed){armed=true;tap()}else if(dx>-60)armed=false},{passive:true});
+ chat.addEventListener('touchend',()=>{if(!m)return;const t=m;m=null;if(mode!=='h'){mode=null;return}mode=null;t.style.transition='transform .2s ease';t.style.transform='';
+  setTimeout(()=>{t.style.transition='';const ic=t.querySelector('.swr');if(ic)ic.remove()},220);if(dx<-60)startReply(t)})}
+function paintEdit(){let b=$('editbar');if(!editMsg){if(b)b.remove();return}if(!b){b=document.createElement('div');b.id='editbar';b.className='replyish';$('send').before(b)}
+ b.innerHTML='<span>Editing message</span><button type="button" aria-label="Cancel editing">✕</button>';b.querySelector('button').onclick=()=>{editMsg=null;$('say').value='';paintEdit()}}
+function applyEdit(v){const m=editMsg;editMsg=null;paintEdit();$('say').value='';if(!m||!m.isConnected)return;const p=m.querySelector('.mb p');p.textContent='';mk(p,v);
+ {const e=document.createElement('small');e.className='edt';e.textContent=' (edited)';p.appendChild(e)}const pi=PINS.find(x=>x.id===m.dataset.id);if(pi){pi.txt=v;store.set('pins',PINS)}saveHist()}
 function paintReply(){let b=$('replybar');if(!replyTo){if(b)b.remove();return}if(!b){b=document.createElement('div');b.id='replybar';$('send').before(b)}
  b.innerHTML='<span>Replying to <b></b></span><button type="button" aria-label="Cancel reply">✕</button>';b.querySelector('b').textContent=replyTo.who;b.querySelector('b').style.color=replyTo.col||'';b.querySelector('button').onclick=()=>{replyTo=null;paintReply()}}
-$('send').addEventListener('submit',()=>{if(!replyTo)return;const r=replyTo;replyTo=null;paintReply();setTimeout(()=>{const ms=[...$('chat').querySelectorAll('.msg')].filter(x=>x.dataset.k==='you');const d=ms[ms.length-1];if(!d||d.querySelector('.rref'))return;
+$('send').addEventListener('submit',()=>{if(!replyTo||editMsg)return;const r=replyTo;replyTo=null;paintReply();setTimeout(()=>{const ms=[...$('chat').querySelectorAll('.msg')].filter(x=>x.dataset.k==='you');const d=ms[ms.length-1];if(!d||d.querySelector('.rref'))return;
  const e=document.createElement('div');e.className='rref';e.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true">'+MI.reply+'</svg><b></b><span></span>';e.querySelector('b').textContent=r.who;e.querySelector('b').style.color=r.col||'';e.querySelector('span').textContent=r.txt;d.querySelector('.mb').prepend(e);saveHist()},0)});
 if(window.NC)document.addEventListener('contextmenu',e=>{if(!e.target.closest('input,textarea'))e.preventDefault()});
+
+/* your status: shown in the member list and on your profile; someone notices when it changes */
+const USTAT={"exam": {"re": "exam|final|test|midterm|quiz", "kanade": "{u}... good luck on your exams. were all here", "mafuyu": "exams. dont stay up too late.", "ena": "exam season?! ugh, good luck! you got this!", "mizuki": "finals~ good luck ♪ youll do great"}, "sick": {"re": "\\bsick|\\bill\\b|fever|headache|cold\\b|flu", "kanade": "{u}... please rest. we can work quietly", "mafuyu": "drink water. rest.", "ena": "youre sick?! dont push yourself!", "mizuki": "oh no... take care of yourself, okay"}, "tired": {"re": "tired|sleepy|exhausted|sleep|nap", "kanade": "...you should rest a little if you can", "mafuyu": "if youre tired, sleep.", "ena": "same! ...but seriously, take a break after this!", "mizuki": "sleepy~ same ♪ lets both survive"}, "busy": {"re": "busy|dnd|do not disturb|locked in|focus", "kanade": "...okay. well keep it quiet", "mafuyu": "understood.", "ena": "got it! no distractions!", "mizuki": "locked in~ ill try not to distract you ♪"}, "study": {"re": "study|homework|essay|assignment|revis|cram|reading", "kanade": "lets do our best together", "mafuyu": "okay. ill work with you.", "ena": "study buddy mode! dont slack off!", "mizuki": "ooh~ so diligent ♪ im cheering for you"}, "happy": {"re": "happy|yay|good day|excited|great|:\\)", "kanade": "...thats nice. im glad", "mafuyu": "good.", "ena": "good mood?! nice! its contagious!", "mizuki": "someones in a good mood~ ♪"}, "gen": {"re": ".", "kanade": "...new status. i like it", "mafuyu": "noted.", "ena": "nice status!", "mizuki": "cute status~ ♪"}};
+{const u=$('s-ustat');u.value=S.ustat||'';let t=null;u.onchange=()=>{const v=u.value.trim().slice(0,60);if(v===S.ustat)return;S.ustat=v;save();paintML();clearTimeout(t);
+ if(!v||!youIn||!CALL.length||Math.random()<.25)return;const low=v.toLowerCase(),cat=Object.values(USTAT).find(c=>new RegExp(c.re).test(low));const k=rnd(CALL);
+ t=setTimeout(()=>{if(inC(k))enqueue([[k,cat[k].replace('{u}... ',S.uname?S.uname+'... ':'')]])},5000+Math.random()*12000)}}
 
 /* first time: welcome */
 if(FIRST){greeted=true;const W=[["kanade", "oh... someone new. welcome{,u}. im K, i make the songs"], ["mafuyu", "nice to meet you. im yuki. lyrics."], ["ena", "welcome{u}! im enanan, i do the illustrations! finally someone normal in here!"], ["mizuki", "normal? enanan youre the one who yells at her sketches at 3am~"], ["ena", "i do NOT yell!"], ["mizuki", "hi hi{u}~ ♪ im amia! i make the videos. lets get along~"], ["kanade", "...we usually work at 25:00. stay as long as you like"]];
@@ -1881,7 +1923,7 @@ if(window.NC){document.querySelectorAll('.app-only').forEach(e=>e.hidden=false);
  $('s-notif').value=S.notif;$('s-notif').onchange=e=>{S.notif=e.target.value;save();if(S.notif!=='off')NC.permit();if(running){ncDisarm();ncArm()}draw()};
  $('s-buzz').checked=!!S.buzz;$('s-buzz').onchange=e=>{S.buzz=e.target.checked;save();draw()};
  $('s-vib').value=S.vib;$('s-vib').onchange=e=>{S.vib=e.target.value;save();ncBuzz()};
- $('go').addEventListener('click',()=>{if(S.notif!=='off'&&!store.get('permAsked',false)){store.set('permAsked',true);NC.permit()}});
+ $('go').addEventListener('click',()=>{NC.tap&&NC.tap();if(S.notif!=='off'&&!store.get('permAsked',false)){store.set('permAsked',true);NC.permit()}});
  const showUpd=u=>{let b=$('upd');if(store.get('updSkip','')===u.version&&!u.manual)return;if(!b){b=document.createElement('div');b.id='upd';b.setAttribute('role','status');document.body.appendChild(b)}
   b.innerHTML='<span>A new version (v'+esc(u.version)+') is ready.</span><button class="btn main" type="button">Update</button><button class="x" type="button" aria-label="Not now">✕</button>';b.hidden=false;
   b.querySelector('.btn').onclick=()=>{NC.open(u.url);b.hidden=true};b.querySelector('.x').onclick=()=>{b.hidden=true;store.set('updSkip',u.version)}};
