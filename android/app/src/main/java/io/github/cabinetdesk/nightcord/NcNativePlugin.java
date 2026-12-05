@@ -24,6 +24,20 @@ import java.io.InputStream;
 public class NcNativePlugin extends Plugin {
 
     private static int nextChatId = 1000;
+    private static NcNativePlugin instance;
+
+    @Override
+    public void load() {
+        instance = this;
+    }
+
+    /** Pause / resume / reset tapped on the timer notification. */
+    static void emit(String action) {
+        if (instance == null) return;
+        com.getcapacitor.JSObject o = new com.getcapacitor.JSObject();
+        o.put("action", action);
+        instance.notifyListeners("timerAction", o, true);
+    }
 
     @PluginMethod
     public void timer(PluginCall call) {
@@ -32,8 +46,9 @@ public class NcNativePlugin extends Plugin {
         if ("off".equals(state)) {
             TimerService.stop(ctx);
         } else {
-            long endAt = (long) (double) call.getDouble("endAt", 0.0);
-            long leftMs = (long) (double) call.getDouble("leftMs", 0.0);
+            // optLong copes with whole numbers too big for an int, which getDouble would miss
+            long endAt = call.getData().optLong("endAt", 0);
+            long leftMs = call.getData().optLong("leftMs", 0);
             TimerService.update(ctx, "run".equals(state), endAt, leftMs, call.getString("label", ""));
         }
         call.resolve();

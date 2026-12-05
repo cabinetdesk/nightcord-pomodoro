@@ -85,6 +85,7 @@ if (Capacitor.isNativePlatform()) {
     return false;
   }
   window.NC = NC;
+  try { NcNative.addListener('timerAction', e => { if (window.NCaction) window.NCaction(e.action); }); } catch (e) {}
 
   App.addListener('backButton', () => {
     if (window.NCback && window.NCback()) return;

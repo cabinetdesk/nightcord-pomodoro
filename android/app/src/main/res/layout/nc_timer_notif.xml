@@ -7,6 +7,8 @@
 
     <Chronometer
         android:id="@+id/nc_time"
+        android:countDown="true"
+        android:textColor="#FFFFFFFF"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:fontFeatureSettings="tnum"
@@ -17,6 +19,7 @@
 
     <TextView
         android:id="@+id/nc_sub"
+        android:textColor="#D9F3EFF8"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:ellipsize="end"

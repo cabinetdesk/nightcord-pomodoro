@@ -22,7 +22,7 @@ import androidx.core.content.ContextCompat;
  */
 public class TimerService extends Service {
 
-    static final String CHANNEL = "nc-timer-live";
+    static final String CHANNEL = "nc-timer-top";
     static final int ID = 4242;
 
     private static volatile boolean alive = false;
@@ -62,9 +62,14 @@ public class TimerService extends Service {
 
     private static void channel(Context c) {
         NotificationManager nm = (NotificationManager) c.getSystemService(Context.NOTIFICATION_SERVICE);
+        if (nm.getNotificationChannel("nc-timer-live") != null) nm.deleteNotificationChannel("nc-timer-live"); // old silent one
         if (nm.getNotificationChannel(CHANNEL) != null) return;
-        NotificationChannel ch = new NotificationChannel(CHANNEL, "Timer", NotificationManager.IMPORTANCE_LOW);
+        // default importance keeps it with your other notifications instead of the silent section,
+        // but with no sound or vibration
+        NotificationChannel ch = new NotificationChannel(CHANNEL, "Timer", NotificationManager.IMPORTANCE_DEFAULT);
         ch.setDescription("The countdown while a session is running");
+        ch.setSound(null, null);
+        ch.enableVibration(false);
         ch.setShowBadge(false);
         nm.createNotificationChannel(ch);
     }
@@ -82,9 +87,15 @@ public class TimerService extends Service {
         v.setChronometerCountDown(R.id.nc_time, true);
         Intent open = new Intent(c, MainActivity.class).setFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP);
         PendingIntent pi = PendingIntent.getActivity(c, 0, open, PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
+        PendingIntent toggle = PendingIntent.getService(c, 2, new Intent(c, TimerService.class).setAction(run ? "nc.pause" : "nc.resume"), PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
+        PendingIntent reset = PendingIntent.getService(c, 3, new Intent(c, TimerService.class).setAction("nc.reset"), PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
         return new NotificationCompat.Builder(c, CHANNEL)
+            .addAction(0, run ? "Pause" : "Resume", toggle)
+            .addAction(0, "Reset", reset)
+            // a coloured ongoing notification from a running service is kept at the top of the list
+            .setColorized(true)
             .setSmallIcon(R.drawable.ic_stat_nc)
-            .setColor(0xFF8888CC)
+            .setColor(0xFF544C70)
             .setContentTitle(label)
             .setCustomContentView(v)
             .setStyle(new NotificationCompat.DecoratedCustomViewStyle())
@@ -101,6 +112,9 @@ public class TimerService extends Service {
 
     @Override
     public int onStartCommand(Intent intent, int flags, int startId) {
+        if (intent != null && intent.getAction() != null && intent.getAction().startsWith("nc.")) {
+            NcNativePlugin.emit(intent.getAction().substring(3));
+        }
         channel(this);
         Notification n = build(this);
         if (Build.VERSION.SDK_INT >= 34) {
