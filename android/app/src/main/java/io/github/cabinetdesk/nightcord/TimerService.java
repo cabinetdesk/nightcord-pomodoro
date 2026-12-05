@@ -31,6 +31,7 @@ public class TimerService extends Service {
     private static boolean run = false;
     private static long endAt = 0, leftMs = 0;
     private static String label = "";
+    private static String shortLabel = "";
     private static Context appCtx;
     // on Android 16+ the time is the notification's title, so it's refreshed every second
     private static final Handler ticker = new Handler(Looper.getMainLooper());
@@ -52,7 +53,8 @@ public class TimerService extends Service {
         if (Build.VERSION.SDK_INT >= 36 && run && alive) ticker.post(tick);
     }
 
-    static void update(Context c, boolean isRunning, long end, long left, String lab) {
+    static void update(Context c, boolean isRunning, long end, long left, String lab, String shortLab) {
+        shortLabel = shortLab == null || shortLab.isEmpty() ? lab : shortLab;
         run = isRunning;
         endAt = end;
         leftMs = left;
@@ -172,7 +174,8 @@ public class TimerService extends Service {
         b.setContentTitle(big)
             .setContentText(run ? label : "Paused · " + label)
             .setShowWhen(false)
-            .setShortCriticalText(time);
+            // shown as the second line of the Now Bar on Samsung phones
+            .setShortCriticalText(run ? shortLabel : "Paused · " + shortLabel);
         b.setRequestPromotedOngoing(true);
         return b.build();
     }

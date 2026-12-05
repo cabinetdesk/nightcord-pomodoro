@@ -21,3 +21,7 @@ Use it online at https://cabinetdesk.github.io/nightcord-pomodoro/ or download `
 - `scripts/build.mjs` builds `www/` with bundled fonts, then Capacitor packs it into the Android app in `android/`.
 - `desktop/` wraps the same files in Electron for the Windows app.
 - Every push to `main` builds the Android app, the Windows installer and the HTML file on GitHub Actions, publishes them as a release, and updates the browser version on GitHub Pages.
+
+## Sounds
+
+The rain and wind recordings come from the open-source [Moodist](https://github.com/remvze/moodist) app and are licensed under CC0 or the [Pixabay Content License](https://pixabay.com/service/license-summary/).

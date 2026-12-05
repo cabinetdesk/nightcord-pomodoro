@@ -33,13 +33,16 @@ if (!html.includes('native.js')) throw new Error('font link not found');
 fs.writeFileSync('www/index.html', html);
 fs.cpSync('src/av', 'www/av', { recursive: true });
 fs.copyFileSync('src/icon.png', 'www/icon.png');
+fs.cpSync('src/sounds', 'www/sounds', { recursive: true });
 
 // one self-contained HTML file for browsers (fonts load from Google Fonts when online)
 fs.mkdirSync('dist', { recursive: true });
 const uri = (f, t) => 'data:' + t + ';base64,' + fs.readFileSync(f).toString('base64');
 let single = fs.readFileSync('src/index.html', 'utf8')
   .replace(/<img src="av\/'\+f\+'\.webp"/, () => '<img src="\'+AVD[f]+\'"')
-  .replaceAll('icon.png', () => uri('src/icon.png', 'image/png'));
+  .replaceAll('icon.png', () => uri('src/icon.png', 'image/png'))
+  // the HTML file streams the sounds from GitHub instead of carrying 4 MB of audio
+  .replaceAll("'sounds/", "'https://raw.githubusercontent.com/cabinetdesk/nightcord-pomodoro/main/src/sounds/");
 const avd = '{' + fs.readdirSync('src/av').map(f => JSON.stringify(f.replace('.webp', '')) + ':' + JSON.stringify(uri('src/av/' + f, 'image/webp'))).join(',') + '}';
 single = single.replace('<script>\n{', () => '<script>\nconst AVD=' + avd + ';\n{');
 if (!single.includes("'+AVD[f]+'") || !single.includes('const AVD=')) throw new Error('inlining failed');

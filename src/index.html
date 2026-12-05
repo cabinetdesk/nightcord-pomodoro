@@ -322,7 +322,7 @@ form.add input{flex:1;height:46px;border-radius:10px;border:1px solid var(--line
      <div class="row"><label for="s-city">Your city</label><select id="s-city"><option value="dublin">Dublin, Ireland</option><option value="daegu">Daegu, South Korea</option></select></div>
      <div class="row"><label for="s-wx">Weather</label><select id="s-wx"><option value="auto">Auto</option><option value="sunny">Sunny / clear</option><option value="cloudy">Cloudy</option><option value="rain">Rain</option><option value="snow">Snow</option><option value="hot">Hot</option><option value="cold">Cold</option><option value="windy">Windy / stormy</option></select></div>
      <div class="row"><label for="s-sfx">Sounds (join, leave, messages)</label><input class="sw" id="s-sfx" type="checkbox"></div>
-     <div class="row"><label for="s-amb">Background sound</label><select id="s-amb"><option value="auto">Match the weather</option><option value="rain">Rain</option><option value="wind">Wind</option><option value="off">Off</option></select></div>
+     <div class="row"><label for="s-amb">Background sound</label><select id="s-amb"><option value="auto">Match the weather</option><option value="rain">Rain on the window</option><option value="heavy-rain">Heavy rain</option><option value="wind">Wind</option><option value="wind-in-trees">Wind in the trees</option><option value="off">Off</option></select></div>
      <div class="row"><label for="s-focusm">Focus mode (hide the chat)</label><input class="sw" id="s-focusm" type="checkbox"></div>
      <div class="row"><label for="s-sched">Members come and go (school, etc.)</label><input class="sw" id="s-sched" type="checkbox"></div>
      <div class="row"><label for="s-schedb">Buddy follows the schedule in "Just my buddy"</label><input class="sw" id="s-schedb" type="checkbox"></div>
@@ -354,7 +354,7 @@ form.add input{flex:1;height:46px;border-radius:10px;border:1px solid var(--line
     </div>
     <p class="fine app-only" hidden>Nightcord Pomodoro <span id="nc-ver"></span> · <button class="btn" id="nc-upd" type="button">Check for updates</button> <span id="nc-updmsg" role="status"></span></p>
     <p class="fine">Shortcuts on a keyboard: <kbd>Space</kbd> start or pause, <kbd>S</kbd> skip, <kbd>R</kbd> reset.</p>
-    <p class="fine">Fan-made and unofficial. Nightcord at 25:00 and Project SEKAI COLORFUL STAGE! belong to SEGA, Colorful Palette and Crypton Future Media. Settings and tasks are saved on this device only.</p>
+    <p class="fine">Fan-made and unofficial. Nightcord at 25:00 and Project SEKAI COLORFUL STAGE! belong to SEGA, Colorful Palette and Crypton Future Media. Settings and tasks are saved on this device only. Rain and wind recordings are CC0 or Pixabay Content License sounds, via the open-source Moodist app.</p>
    </section>
   </main>
  </div>
@@ -1297,18 +1297,20 @@ function songTick(){const open=STG.map(x=>x.k).filter(k=>song.p[k]<N4);if(!open.
   song.n++;song.p=P0()}
  store.set('song',song);paintSong()}
 
-/* ambient */
-let amb=null,ambKind=null,noise=null;
-function noiseBuf(){if(noise)return noise;const n=ac.sampleRate*3,b=ac.createBuffer(1,n,ac.sampleRate),d=b.getChannelData(0);let l=0;for(let i=0;i<n;i++){const w=Math.random()*2-1;l=(l+.02*w)/1.02;d[i]=w*.6+l*3}return noise=b}
-function stopAmb(){if(amb){try{amb.forEach(n=>n.stop&&n.stop())}catch(e){}amb=null;ambKind=null}}
+/* ambient: real recordings (CC0 / Pixabay Content License, via the open-source Moodist app), looped with a crossfade */
+const AMB={rain:'sounds/rain.mp3','heavy-rain':'sounds/heavy-rain.mp3',wind:'sounds/wind.mp3','wind-in-trees':'sounds/wind-in-trees.mp3'};
+let amb=null,ambKind=null;
+function ambVol(){return Math.min(1,.55*S.vol)}
+function stopAmb(){if(amb){clearInterval(amb.t);amb.els.forEach(a=>{try{a.pause();a.src=''}catch(e){}});amb=null}ambKind=null}
+function startAmb(kind){const els=[new Audio(AMB[kind]),new Audio(AMB[kind])];els.forEach(a=>{a.preload='auto';a.volume=0});let cur=0,fadeIn=0;
+ const XF=2.5;els[0].play().catch(()=>{});
+ const t=setInterval(()=>{const a=els[cur],b=els[1-cur],v=ambVol();if(fadeIn<1){fadeIn=Math.min(1,fadeIn+.08);a.volume=v*fadeIn}
+  const d=a.duration;if(d&&a.currentTime>d-XF){if(b.paused){b.currentTime=0;b.volume=0;b.play().catch(()=>{})}const k=Math.max(0,(d-a.currentTime)/XF);a.volume=v*k;b.volume=v*(1-k);
+   if(a.ended||k<=0.02){a.pause();cur=1-cur;fadeIn=1;els[cur].volume=v}}
+  else if(fadeIn>=1)a.volume=v},100);
+ amb={els,t}}
 function updAmb(){if(!ac||ac.state!=='running')return;const w=curWx();let want=S.amb==='auto'?(w==='rain'?'rain':w==='windy'?'wind':null):S.amb==='off'?null:S.amb;
- if(want===ambKind){if(amb&&amb.g)amb.g.gain.value=.35*S.vol;return}stopAmb();if(!want)return;
- const src=ac.createBufferSource();src.buffer=noiseBuf();src.loop=true;const g=ac.createGain();g.gain.value=.35*S.vol;
- if(want==='rain'){const hp=ac.createBiquadFilter();hp.type='highpass';hp.frequency.value=500;const lp=ac.createBiquadFilter();lp.type='lowpass';lp.frequency.value=5000;src.connect(hp).connect(lp).connect(g).connect(ac.destination);src.start();amb=[src];}
- else{const bp=ac.createBiquadFilter();bp.type='bandpass';bp.frequency.value=450;bp.Q.value=.8;const l1=ac.createOscillator(),lg=ac.createGain();l1.frequency.value=.08;lg.gain.value=250;l1.connect(lg).connect(bp.frequency);
-  const l2=ac.createOscillator(),lg2=ac.createGain(),wg=ac.createGain();wg.gain.value=.6;l2.frequency.value=.13;lg2.gain.value=.4;l2.connect(lg2).connect(wg.gain);
-  src.connect(bp).connect(wg).connect(g).connect(ac.destination);src.start();l1.start();l2.start();amb=[src,l1,l2]}
- amb.g=g;ambKind=want}
+ if(want&&!AMB[want])want=null;if(want===ambKind)return;stopAmb();if(!want)return;startAmb(want);ambKind=want}
 
 /* rare moments */
 const RARE=[
@@ -1575,7 +1577,7 @@ function ncOngoing(){if(!window.NC||!NC.timer)return;const lab=mode==='focus'?'F
  const key=st==='run'?st+Math.round(endAt/1000)+lab:st==='pause'?st+Math.round(left)+lab:'off';
  if(key===ncKey)return;ncKey=key;clearTimeout(ncOffT);
  if(st==='off'){ncOffT=setTimeout(()=>NC.timer({state:'off'}),1500);return}
- NC.timer({state:st,endAt,leftMs:Math.max(0,left*1000),label:lab})}
+ NC.timer({state:st,endAt,leftMs:Math.max(0,left*1000),label:lab,short:mode==='focus'?'Focus session · '+(done%S.every+1)+' of '+S.every:mode==='short'?'Short break':'Long break'})}
 window.NCaction=a=>{if(a==='pause'&&running)$('go').click();else if(a==='resume'&&!running)$('go').click();else if(a==='reset')$('reset').click()};
 window.NCback=()=>{if(window.NCdlg){window.NCdlg();return true}if(document.body.classList.contains('drawer')){drawer(false);return true}const w=document.querySelector('.ch[data-v="work"]');const cur=document.querySelector('.ch[aria-current="true"]');if(w&&cur&&cur!==w){w.click();return true}return false};
 if(window.NC)document.querySelectorAll('.web-only').forEach(e=>e.hidden=true);else{const w=$('s-wnotif');w.checked=S.wnotif&&'Notification' in window&&Notification.permission==='granted';w.onchange=async e=>{if(!e.target.checked){S.wnotif=false;save();return}let p='denied';try{p=await Notification.requestPermission()}catch(x){}S.wnotif=p==='granted';e.target.checked=S.wnotif;save();if(!S.wnotif)sysLine('Notifications are blocked here. You can allow them in your browser settings.')}}

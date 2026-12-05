@@ -58,7 +58,7 @@ public class NcNativePlugin extends Plugin {
             // optLong copes with whole numbers too big for an int, which getDouble would miss
             long endAt = call.getData().optLong("endAt", 0);
             long leftMs = call.getData().optLong("leftMs", 0);
-            TimerService.update(ctx, "run".equals(state), endAt, leftMs, call.getString("label", ""));
+            TimerService.update(ctx, "run".equals(state), endAt, leftMs, call.getString("label", ""), call.getString("short", ""));
         }
         call.resolve();
     }
