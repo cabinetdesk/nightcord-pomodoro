@@ -1,6 +1,6 @@
 // Native bridge for the Android app. Bundled into www/native.js by scripts/build.mjs.
 // The page only talks to window.NC, so the same page still works on the web without it.
-import { Capacitor } from '@capacitor/core';
+import { Capacitor, registerPlugin } from '@capacitor/core';
 import { LocalNotifications } from '@capacitor/local-notifications';
 import { Haptics } from '@capacitor/haptics';
 import { App } from '@capacitor/app';
@@ -9,6 +9,7 @@ import { Filesystem, Directory, Encoding } from '@capacitor/filesystem';
 import { Share } from '@capacitor/share';
 import { StatusBar, Style } from '@capacitor/status-bar';
 
+const NcNative = registerPlugin('NcNative');
 const REPO = 'cabinetdesk/nightcord-pomodoro';
 const VERSION = '__NC_VERSION__';
 
@@ -52,6 +53,10 @@ if (Capacitor.isNativePlatform()) {
       try { await LocalNotifications.cancel({ notifications: n }); } catch (e) {}
       if (delivered) try { await LocalNotifications.removeDeliveredNotifications({ notifications: n }); } catch (e) {}
     },
+    // ongoing countdown notification: state is 'run', 'pause' or 'off'
+    timer(o) { try { return NcNative.timer(o).catch(() => {}); } catch (e) {} },
+    chat(o) { try { return NcNative.chat(o).catch(() => {}); } catch (e) {} },
+    clearChat() { try { return NcNative.clearChat().catch(() => {}); } catch (e) {} },
     vibrate(ms) { try { Haptics.vibrate({ duration: ms }); } catch (e) {} },
     async saveFile(name, text) {
       const r = await Filesystem.writeFile({ path: name, data: text, directory: Directory.Cache, encoding: Encoding.UTF8 });

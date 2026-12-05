@@ -292,7 +292,7 @@ form.add input{flex:1;height:46px;border-radius:10px;border:1px solid var(--line
      <details><summary>Copy or paste the backup as text instead</summary><textarea id="bk-text" rows="4" aria-label="Backup text" spellcheck="false"></textarea><div class="bkb"><button class="btn" id="bk-copy" type="button">Show and copy</button><button class="btn" id="bk-paste" type="button">Load from text</button></div></details>
      <p class="fine" id="bk-msg" role="status"></p>
     </div>
-    <p class="fine app-only" hidden>App version <span id="nc-ver"></span> · <button class="btn" id="nc-upd" type="button">Check for updates</button> <span id="nc-updmsg" role="status"></span></p>
+    <p class="fine app-only" hidden>Nightcord Pomodoro <span id="nc-ver"></span> · <button class="btn" id="nc-upd" type="button">Check for updates</button> <span id="nc-updmsg" role="status"></span></p>
     <p class="fine">Shortcuts on a keyboard: <kbd>Space</kbd> start or pause, <kbd>S</kbd> skip, <kbd>R</kbd> reset.</p>
     <p class="fine">Fan-made and unofficial. Nightcord at 25:00 and Project SEKAI COLORFUL STAGE! belong to SEGA, Colorful Palette and Crypton Future Media. Settings and tasks are saved on this device only.</p>
    </section>
@@ -368,7 +368,7 @@ function post(k,name,col,txt){const f=$('chat');const d=document.createElement('
  d.innerHTML='<div class="av">'+(k==='you'?AV.you.replace('#6e6690',S.ucol||'#6e6690'):AV[k])+'</div><div class="mb"><span class="who"></span><time></time><p></p></div>';
  d.querySelector('.who').textContent=name;d.querySelector('.who').style.color=col||'';d.querySelector('time').textContent='今日 '+hh(new Date());mk(d.querySelector('p'),txt);
  f.appendChild(d);f.scrollTop=f.scrollHeight;
- if(/\bmic\b/.test(txt))hotMic();if(k!=='you'){snd('msg');maybeReact(d,txt,k,.06);markSeen(String(txt))}return d}
+ if(/\bmic\b/.test(txt))hotMic();if(k!=='you'){snd('msg');maybeReact(d,txt,k,.06);markSeen(String(txt));ncChat(k,txt)}return d}
 const postM=(k,t)=>{const m=KM[k];post(k,m.a,'',t)};
 let Q=[],qt=null,pend=null;const lastT={};const used=new Set();
 function enqueue(a){if(!youIn){a.forEach(x=>x[0]==='@do'&&x[1]());a=a.filter(x=>x[0]==='@txt');if(!a.length)return}Q.push(...a);if(!qt)drain()}
@@ -1296,6 +1296,7 @@ const prg=$('prg'),C=2*Math.PI*88;prg.style.strokeDasharray=C;
 const fmt=s=>{s=Math.max(0,Math.ceil(s));const h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=s%60;return (h?h+':'+String(m).padStart(2,'0'):String(m).padStart(2,'0'))+':'+String(x).padStart(2,'0')};
 const label={focus:'Focus',short:'Short break',long:'Long break'};
 function draw(){
+ ncOngoing();
  $('time').textContent=fmt(left);
  prg.style.strokeDashoffset=C*(1-left/total);
  const cur=tasks.find(t=>t.cur&&!t.done);
@@ -1471,16 +1472,24 @@ function ncArm(){if(!window.NC||S.notif==='off')return;const k=ncWho(),f=mode===
  let body=f?'Focus is done. Time for a break.':'Break is over. Ready for the next one?';
  if(k){const p=lines(k,f?'done':'start');if(p.length)body=rnd(p)}
  NC.schedule(1,endAt,k?NCK(k)+(f?' · focus done':' · break over'):(f?'Focus done':'Break over'),body,S.vib!=='off')}
-function ncDisarm(){if(window.NC)NC.cancel([1,2],!document.hidden)}
+function ncDisarm(){if(window.NC)NC.cancel([1,2],!ncAway())}
 function ncWeb(){if(window.NC||!S.wnotif||!('Notification' in window)||Notification.permission!=='granted')return;if(!document.hidden&&document.hasFocus())return;const k=ncWho(),f=mode==='focus';let body=f?'Focus is done. Time for a break.':'Break is over. Ready for the next one?';if(k){const p=lines(k,f?'done':'start');if(p.length)body=rnd(p)}try{const n=new Notification(k?NCK(k)+(f?' · focus done':' · break over'):(f?'Focus done':'Break over'),{body,tag:'nc-timer',icon:'icon.png'});n.onclick=()=>{window.focus();n.close()}}catch(e){}}
-function ncBuzz(){ncWeb();if(window.NC&&S.vib!=='off'&&!document.hidden)NC.vibrate({short:250,medium:500,long:900}[S.vib]||500)}
-window.NCstate=on=>{if(!window.NC)return;if(on){NC.cancel([2],false);return}
- if(S.notif!=='all'||!running||mode!=='focus'||!CALL.length)return;const l=endAt-Date.now();if(l<12*60e3||Math.random()<.4)return;
- const k=rnd(CALL),p=lines(k,'focus');if(!p.length)return;NC.schedule(2,Date.now()+5*60e3+Math.random()*(l-8*60e3),NCK(k),rnd(p),S.vib!=='off')};
+function ncBuzz(){ncWeb();if(window.NC&&S.vib!=='off'&&!ncAway())NC.vibrate({short:250,medium:500,long:900}[S.vib]||500)}
+var ncBg=false;const ncAway=()=>document.hidden||ncBg;
+window.NCstate=on=>{ncBg=!on;if(on&&window.NC&&NC.clearChat)NC.clearChat()};
+var NCAV={kanade:'k',mafuyu:'yuki',ena:'ena',mizuki:'amia'};
+function ncChat(k,txt){if(!window.NC||!NC.chat||S.notif!=='all'||!ncAway()||!NCAV[k])return;NC.chat({name:NCK(k),text:String(txt),avatar:'public/av/'+NCAV[k]+'.webp',vib:S.vib!=='off'})}
+var ncKey='',ncOffT=null;
+function ncOngoing(){if(!window.NC||!NC.timer)return;const lab=mode==='focus'?'Focus time · session '+(done%S.every+1)+' of '+S.every:mode==='short'?'Short break':'Long break';
+ const st=S.notif==='off'?'off':running?'run':(left>0.5&&left<total-0.5)?'pause':'off';
+ const key=st==='run'?st+Math.round(endAt/1000)+lab:st==='pause'?st+Math.round(left)+lab:'off';
+ if(key===ncKey)return;ncKey=key;clearTimeout(ncOffT);
+ if(st==='off'){ncOffT=setTimeout(()=>NC.timer({state:'off'}),1500);return}
+ NC.timer({state:st,endAt,leftMs:Math.max(0,left*1000),label:lab})}
 window.NCback=()=>{const w=document.querySelector('.ch[data-v="work"]');const cur=document.querySelector('.ch[aria-current="true"]');if(w&&cur&&cur!==w){w.click();return true}return false};
 if(window.NC)document.querySelectorAll('.web-only').forEach(e=>e.hidden=true);else{const w=$('s-wnotif');w.checked=S.wnotif&&'Notification' in window&&Notification.permission==='granted';w.onchange=async e=>{if(!e.target.checked){S.wnotif=false;save();return}let p='denied';try{p=await Notification.requestPermission()}catch(x){}S.wnotif=p==='granted';e.target.checked=S.wnotif;save();if(!S.wnotif)sysLine('Notifications are blocked here. You can allow them in your browser settings.')}}
 if(window.NC){document.querySelectorAll('.app-only').forEach(e=>e.hidden=false);$('nc-ver').textContent='v'+NC.version;
- $('s-notif').value=S.notif;$('s-notif').onchange=e=>{S.notif=e.target.value;save();if(S.notif!=='off')NC.permit();if(running){ncDisarm();ncArm()}};
+ $('s-notif').value=S.notif;$('s-notif').onchange=e=>{S.notif=e.target.value;save();if(S.notif!=='off')NC.permit();if(running){ncDisarm();ncArm()}draw()};
  $('s-vib').value=S.vib;$('s-vib').onchange=e=>{S.vib=e.target.value;save();ncBuzz()};
  $('go').addEventListener('click',()=>{if(S.notif!=='off'&&!store.get('permAsked',false)){store.set('permAsked',true);NC.permit()}});
  const showUpd=u=>{let b=$('upd');if(!b){b=document.createElement('div');b.id='upd';document.querySelector('.wrap').prepend(b)}

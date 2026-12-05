@@ -82,7 +82,11 @@ jobs:
         working-directory: android
         run: |
           chmod +x gradlew
-          ./gradlew assembleRelease --no-daemon -PncVersionCode=${{ github.run_number }} -PncVersionName=$NC_VERSION
+          set -o pipefail
+          if ! ./gradlew assembleRelease --no-daemon -PncVersionCode=${{ github.run_number }} -PncVersionName=$NC_VERSION 2>&1 | tee build.log; then
+            grep -E "error:|e: |What went wrong|^> |FAILED" build.log | head -30 | while IFS= read -r l; do echo "::error::$l"; done
+            exit 1
+          fi
           mkdir -p "$GITHUB_WORKSPACE/out"
           cp app/build/outputs/apk/release/app-release.apk "$GITHUB_WORKSPACE/out/NightcordPomodoro-$NC_VERSION.apk"
       - uses: actions/upload-artifact@v4
