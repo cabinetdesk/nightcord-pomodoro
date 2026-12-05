@@ -323,6 +323,7 @@ form.add input{flex:1;height:46px;border-radius:10px;border:1px solid var(--line
      <div class="row"><label for="s-wx">Weather</label><select id="s-wx"><option value="auto">Auto</option><option value="sunny">Sunny / clear</option><option value="cloudy">Cloudy</option><option value="rain">Rain</option><option value="snow">Snow</option><option value="hot">Hot</option><option value="cold">Cold</option><option value="windy">Windy / stormy</option></select></div>
      <div class="row"><label for="s-sfx">Sounds (join, leave, messages)</label><input class="sw" id="s-sfx" type="checkbox"></div>
      <div class="row"><label for="s-amb">Background sound</label><select id="s-amb"><option value="auto">Match the weather</option><option value="rain">Rain on the window</option><option value="heavy-rain">Heavy rain</option><option value="wind">Wind</option><option value="wind-in-trees">Wind in the trees</option><option value="off">Off</option></select></div>
+     <div class="row"><label for="s-ambv">Background sound volume</label><input id="s-ambv" type="range" min="0" max="1" step="0.02" aria-label="Background sound volume"></div>
      <div class="row"><label for="s-focusm">Focus mode (hide the chat)</label><input class="sw" id="s-focusm" type="checkbox"></div>
      <div class="row"><label for="s-sched">Members come and go (school, etc.)</label><input class="sw" id="s-sched" type="checkbox"></div>
      <div class="row"><label for="s-schedb">Buddy follows the schedule in "Just my buddy"</label><input class="sw" id="s-schedb" type="checkbox"></div>
@@ -402,7 +403,7 @@ const MICOFF='<svg width="16" height="18" viewBox="0 0 16 18" aria-hidden="true"
 const MIC='<svg width="14" height="18" viewBox="0 0 14 18" aria-hidden="true"><rect x="4" y="1" width="6" height="10" rx="3" fill="currentColor"/><path d="M1.5 8a5.5 5.5 0 0 0 11 0M7 13.5V17M4 17h6" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>';
 const CI='<svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true"><circle cx="11" cy="11" r="10" fill="currentColor"/><circle cx="11" cy="11" r="6" fill="var(--side)"/><circle cx="14" cy="8.5" r="5.5" fill="currentColor"/><circle cx="9.6" cy="11" r="1" fill="var(--side)"/><circle cx="12.4" cy="11" r="1" fill="var(--side)"/></svg>';
 document.querySelectorAll('.ci').forEach(e=>e.outerHTML=CI);
-const D={focus:25,short:5,long:15,every:4,auto:false,sound:'bell',vol:.6,acc:'kanade',solo:false,uname:'',ucol:'#6e6690',city:'dublin',wx:'auto',sfx:true,amb:'auto',focusMode:false,sched:false,schedBuddy:true,call:['kanade','mafuyu','ena','mizuki'],notif:'all',vib:'medium',wnotif:false};
+const D={focus:25,short:5,long:15,every:4,auto:false,sound:'bell',vol:.6,acc:'kanade',solo:false,uname:'',ucol:'#6e6690',city:'dublin',wx:'auto',sfx:true,amb:'auto',focusMode:false,sched:false,schedBuddy:true,call:['kanade','mafuyu','ena','mizuki'],notif:'all',vib:'medium',wnotif:false,ambVol:.5};
 const store={get(k,d){try{const v=localStorage.getItem('nc25-'+k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem('nc25-'+k,JSON.stringify(v))}catch(e){}}};
 const S=Object.assign({},D,store.get('set',{}));if(!Array.isArray(S.call)||!S.call.length)S.call=D.call.slice();
 const present=new Set();let CALL=[];const sync=()=>{CALL=S.call.filter(k=>present.has(k))};
@@ -1299,18 +1300,29 @@ function songTick(){const open=STG.map(x=>x.k).filter(k=>song.p[k]<N4);if(!open.
 
 /* ambient: real recordings (CC0 / Pixabay Content License, via the open-source Moodist app), looped with a crossfade */
 const AMB={rain:'sounds/rain.mp3','heavy-rain':'sounds/heavy-rain.mp3',wind:'sounds/wind.mp3','wind-in-trees':'sounds/wind-in-trees.mp3'};
-let amb=null,ambKind=null;
-function ambVol(){return Math.min(1,.55*S.vol)}
-function stopAmb(){if(amb){clearInterval(amb.t);amb.els.forEach(a=>{try{a.pause();a.src=''}catch(e){}});amb=null}ambKind=null}
-function startAmb(kind){const els=[new Audio(AMB[kind]),new Audio(AMB[kind])];els.forEach(a=>{a.preload='auto';a.volume=0});let cur=0,fadeIn=0;
- const XF=2.5;els[0].play().catch(()=>{});
+let amb=null,ambKind=null,ambTok=0;const ambBufs={};
+// Played through Web Audio rather than an <audio> element: on Android an <audio> element takes
+// "audio focus", which pauses Spotify (and gets paused by it). Web Audio plays alongside other apps.
+function ambVol(){return Math.min(1,S.ambVol??.5)}
+function loopify(b){const n=Math.floor(Math.min(2.5,b.duration/4)*b.sampleRate),L=b.length-n,o=ac.createBuffer(b.numberOfChannels,L,b.sampleRate);
+ for(let c=0;c<b.numberOfChannels;c++){const s=b.getChannelData(c),d=o.getChannelData(c);d.set(s.subarray(0,L));for(let i=0;i<n;i++){const t=i/n;d[i]=s[i]*Math.sqrt(t)+s[L+i]*Math.sqrt(1-t)}}return o}
+async function ambBuf(kind){if(ambBufs[kind])return ambBufs[kind];const r=await fetch(AMB[kind]);if(!r.ok)throw 0;const raw=await r.arrayBuffer();
+ const b=await new Promise((ok,no)=>{const p=ac.decodeAudioData(raw,ok,no);if(p&&p.then)p.then(ok,no)});return ambBufs[kind]=loopify(b)}
+function stopAmb(){ambTok++;if(amb){const a=amb;amb=null;try{if(a.g){const t=ac.currentTime;a.g.gain.cancelScheduledValues(t);a.g.gain.setValueAtTime(a.g.gain.value,t);a.g.gain.linearRampToValueAtTime(0,t+.6);setTimeout(()=>{try{a.src.stop()}catch(e){}},700)}
+ if(a.els){clearInterval(a.t);a.els.forEach(x=>{try{x.pause();x.src=''}catch(e){}})}}catch(e){}}ambKind=null}
+function startAmb(kind){const tok=++ambTok;
+ ambBuf(kind).then(buf=>{if(tok!==ambTok)return;const src=ac.createBufferSource(),g=ac.createGain(),t=ac.currentTime;src.buffer=buf;src.loop=true;
+  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(ambVol(),t+1.5);src.connect(g).connect(ac.destination);src.start();amb={src,g}})
+ .catch(()=>{if(tok===ambTok)startAmbEl(kind)})}
+// fallback for places where the file can't be fetched (opened straight from disk): crossfaded <audio> elements
+function startAmbEl(kind){const els=[new Audio(AMB[kind]),new Audio(AMB[kind])];els.forEach(a=>{a.preload='auto';a.volume=0});let cur=0,fadeIn=0;const XF=2.5;els[0].play().catch(()=>{});
  const t=setInterval(()=>{const a=els[cur],b=els[1-cur],v=ambVol();if(fadeIn<1){fadeIn=Math.min(1,fadeIn+.08);a.volume=v*fadeIn}
   const d=a.duration;if(d&&a.currentTime>d-XF){if(b.paused){b.currentTime=0;b.volume=0;b.play().catch(()=>{})}const k=Math.max(0,(d-a.currentTime)/XF);a.volume=v*k;b.volume=v*(1-k);
-   if(a.ended||k<=0.02){a.pause();cur=1-cur;fadeIn=1;els[cur].volume=v}}
-  else if(fadeIn>=1)a.volume=v},100);
- amb={els,t}}
+   if(a.ended||k<=0.02){a.pause();cur=1-cur;fadeIn=1;els[cur].volume=v}}else if(fadeIn>=1)a.volume=v},100);amb={els,t}}
 function updAmb(){if(!ac||ac.state!=='running')return;const w=curWx();let want=S.amb==='auto'?(w==='rain'?'rain':w==='windy'?'wind':null):S.amb==='off'?null:S.amb;
- if(want&&!AMB[want])want=null;if(want===ambKind)return;stopAmb();if(!want)return;startAmb(want);ambKind=want}
+ if(want&&!AMB[want])want=null;if(want===ambKind){if(amb&&amb.g){const t=ac.currentTime;amb.g.gain.cancelScheduledValues(t);amb.g.gain.setTargetAtTime(ambVol(),t,.05)}return}
+ stopAmb();if(!want)return;ambKind=want;startAmb(want)}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&ac){ensureAudio();setTimeout(updAmb,300)}});
 
 /* rare moments */
 const RARE=[
@@ -1450,6 +1462,7 @@ document.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{const v=b.datase
 $('s-city').value=S.city;$('s-city').onchange=e=>{S.city=e.target.value;save();paintWx()};
 $('s-wx').value=S.wx;$('s-wx').onchange=e=>{S.wx=e.target.value;save();updAmb()};paintWx();
 $('s-sfx').checked=S.sfx;$('s-sfx').onchange=e=>{S.sfx=e.target.checked;save()};
+$('s-ambv').value=S.ambVol??.5;$('s-ambv').oninput=e=>{S.ambVol=+e.target.value;save();ensureAudio();updAmb()};
 $('s-amb').value=S.amb;$('s-amb').onchange=e=>{S.amb=e.target.value;save();ensureAudio();updAmb()};
 const schUI=()=>{$('s-sched').checked=S.sched;$('s-schedb').checked=S.schedBuddy;$('s-schedb').disabled=!S.sched};schUI();
 $('s-sched').onchange=e=>{S.sched=e.target.checked;save();schUI();schedTick();if(!S.sched){let t=600;S.call.forEach(k=>{if(!present.has(k)){setTimeout(()=>arrive(k,false,null),t);t+=2500+Math.random()*3000}})}};
