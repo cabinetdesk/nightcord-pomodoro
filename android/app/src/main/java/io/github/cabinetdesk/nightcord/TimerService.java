@@ -9,7 +9,9 @@ import android.content.Context;
 import android.content.Intent;
 import android.content.pm.ServiceInfo;
 import android.os.Build;
+import android.os.Handler;
 import android.os.IBinder;
+import android.os.Looper;
 import android.os.SystemClock;
 import android.widget.RemoteViews;
 import androidx.core.app.NotificationCompat;
@@ -29,12 +31,33 @@ public class TimerService extends Service {
     private static boolean run = false;
     private static long endAt = 0, leftMs = 0;
     private static String label = "";
+    private static Context appCtx;
+    // on Android 16+ the time is the notification's title, so it's refreshed every second
+    private static final Handler ticker = new Handler(Looper.getMainLooper());
+    private static final Runnable tick = new Runnable() {
+        @Override
+        public void run() {
+            if (!alive || !run || appCtx == null) return;
+            try {
+                NotificationManagerCompat.from(appCtx).notify(ID, build(appCtx));
+            } catch (SecurityException ignored) {
+            }
+            long ms = endAt - System.currentTimeMillis();
+            ticker.postDelayed(this, ms > 0 ? (ms % 1000) + 20 : 1000);
+        }
+    };
+
+    private static void startTicking() {
+        ticker.removeCallbacks(tick);
+        if (Build.VERSION.SDK_INT >= 36 && run && alive) ticker.post(tick);
+    }
 
     static void update(Context c, boolean isRunning, long end, long left, String lab) {
         run = isRunning;
         endAt = end;
         leftMs = left;
         label = lab == null ? "" : lab;
+        appCtx = c.getApplicationContext();
         channel(c);
         if (alive) {
             try {
@@ -42,6 +65,7 @@ public class TimerService extends Service {
             } catch (SecurityException e) {
                 // notifications not allowed
             }
+            startTicking();
             return;
         }
         try {
@@ -56,6 +80,7 @@ public class TimerService extends Service {
     }
 
     static void stop(Context c) {
+        ticker.removeCallbacks(tick);
         c.stopService(new Intent(c, TimerService.class));
         NotificationManagerCompat.from(c).cancel(ID);
     }
@@ -131,22 +156,15 @@ public class TimerService extends Service {
             .addAction(new Notification.Action.Builder(null, run ? "Pause" : "Resume", toggle).build())
             .addAction(new Notification.Action.Builder(null, "Reset", reset).build())
             .setForegroundServiceBehavior(Notification.FOREGROUND_SERVICE_IMMEDIATE);
-        if (run) {
-            java.text.DateFormat f = android.text.format.DateFormat.getTimeFormat(c);
-            b.setContentTitle(label)
-                .setContentText("Ends at " + f.format(new java.util.Date(endAt)))
-                .setWhen(endAt)
-                .setShowWhen(true)
-                .setUsesChronometer(true)
-                .setChronometerCountDown(true);
-        } else {
-            long sec = Math.max(0, leftMs / 1000);
-            String left = String.format(java.util.Locale.ROOT, "%d:%02d", sec / 60, sec % 60);
-            b.setContentTitle("Paused · " + label)
-                .setContentText(left + " left")
-                .setShowWhen(false)
-                .setShortCriticalText(left);
-        }
+        long ms = run ? Math.max(0, endAt - System.currentTimeMillis()) : leftMs;
+        long sec = (ms + 999) / 1000;
+        String time = sec >= 3600
+            ? String.format(java.util.Locale.ROOT, "%d:%02d:%02d", sec / 3600, (sec / 60) % 60, sec % 60)
+            : String.format(java.util.Locale.ROOT, "%02d:%02d", sec / 60, sec % 60);
+        b.setContentTitle(time)
+            .setContentText(run ? label : "Paused · " + label)
+            .setShowWhen(false)
+            .setShortCriticalText(time);
         b.setRequestPromotedOngoing(true);
         return b.build();
     }
@@ -164,6 +182,8 @@ public class TimerService extends Service {
             startForeground(ID, n);
         }
         alive = true;
+        appCtx = getApplicationContext();
+        startTicking();
         return START_NOT_STICKY;
     }
 
@@ -176,6 +196,7 @@ public class TimerService extends Service {
     @Override
     public void onDestroy() {
         alive = false;
+        ticker.removeCallbacks(tick);
         stopForeground(STOP_FOREGROUND_REMOVE);
         super.onDestroy();
     }
