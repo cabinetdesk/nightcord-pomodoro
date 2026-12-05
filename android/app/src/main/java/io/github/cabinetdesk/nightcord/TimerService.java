@@ -62,7 +62,9 @@ public class TimerService extends Service {
         if (Build.VERSION.SDK_INT >= 36 && run && alive) ticker.post(tick);
     }
 
-    static void update(Context c, boolean isRunning, long end, long left, String lab, String shortLab, boolean isDeaf) {
+    static void update(Context c, boolean isRunning, long end, long left, String lab, String shortLab, boolean isDeaf, long buzzMs) {
+        if (isRunning && buzzMs > 0 && end > System.currentTimeMillis()) BuzzReceiver.schedule(c, end, buzzMs);
+        else BuzzReceiver.cancel(c);
         deaf = isDeaf;
         shortLabel = shortLab == null || shortLab.isEmpty() ? lab : shortLab;
         run = isRunning;
@@ -92,6 +94,7 @@ public class TimerService extends Service {
     }
 
     static void stop(Context c) {
+        BuzzReceiver.cancel(c);
         ticker.removeCallbacks(tick);
         c.stopService(new Intent(c, TimerService.class));
         NotificationManagerCompat.from(c).cancel(ID);

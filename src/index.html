@@ -19,6 +19,17 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Zen Kaku Goth
 button,input,select{font:inherit;color:inherit}
 :focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 [hidden]{display:none!important}
+select.fsd{display:none}
+.fsel{display:inline-flex;align-items:center;justify-content:space-between;gap:10px;min-width:170px;max-width:100%;height:44px;border-radius:10px;border:1px solid var(--line);background:var(--in);padding:0 12px;font-size:16px;color:var(--ink);cursor:pointer;text-align:left}
+.fsel span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.fsel svg{flex:none;opacity:.7}
+.wf .fsel{width:100%;background:var(--bg,#1b1726)}
+.fspop{position:fixed;z-index:97;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:6px;box-shadow:0 14px 40px #000b;max-height:min(60vh,420px);overflow-y:auto;animation:pop .15s ease-out}
+.fspop [role=option]{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;border:0;background:none;color:var(--ink);font:inherit;font-size:16px;text-align:left;padding:11px 12px;border-radius:8px;cursor:pointer;min-height:44px}
+.fspop [role=option]:hover,.fspop [role=option].kb{background:#ffffff12}
+.fspop [aria-selected=true]{color:var(--acc);font-weight:600}
+.fspop .sw0{width:14px;height:14px;border-radius:50%;flex:none}
+.fsback{position:fixed;inset:0;z-index:96;background:#0007}
+@media(max-width:760px){.fspop{left:8px!important;right:8px;bottom:calc(8px + env(safe-area-inset-bottom));top:auto!important;width:auto!important;border-radius:16px}}
 .mlist{display:none;background:var(--side);border-left:1px solid #ffffff10;overflow-y:auto;min-height:0}
 .body.mlon{grid-template-columns:280px minmax(0,1fr) 250px}.body.mlon .mlist{display:block}
 .mlh{padding:18px 16px 4px;font-weight:700;font-size:15px;color:var(--mute)}
@@ -105,6 +116,13 @@ aside{background:var(--side);display:grid;grid-template-columns:minmax(0,1fr);gr
 .ch[aria-current=true]{background:var(--act);color:var(--ink);font-weight:700}
 .ch:hover{background:#ffffff0d}
 .sec{padding:14px 22px 6px;color:var(--mute);font-size:15px}
+.cat{display:flex;align-items:center;gap:4px;width:100%;border:0;background:none;color:var(--dim);font-size:13px;font-weight:600;padding:16px 16px 4px;cursor:pointer;text-align:left}
+.cat:hover{color:var(--ink)}.cat .chev{transition:transform .15s}.cat[aria-expanded=false] .chev{transform:rotate(-90deg)}
+.chans{padding:2px 10px 2px!important;gap:2px!important}
+.ch .hash{width:20px;height:20px;opacity:.7}.chead .hash{opacity:.6}
+.vch{display:flex;align-items:center;gap:10px;margin:2px 10px 0;padding:8px 12px;color:var(--mute);font-size:17px;border-radius:8px}
+.vcin{padding-left:30px!important}.vcin li{min-height:40px;padding:4px 8px}.vcin .av{width:30px;height:30px}
+.cm{margin-top:8px!important}
 .vc{list-style:none;margin:0;padding:0 14px;display:flex;flex-direction:column;gap:2px}
 .vc li{display:flex;align-items:center;gap:12px;padding:7px 10px;border-radius:8px;cursor:pointer;min-height:48px}
 .vc li:hover{background:#ffffff0d}
@@ -135,16 +153,20 @@ aside{background:var(--side);display:grid;grid-template-columns:minmax(0,1fr);gr
    <div class="rail" aria-hidden="true"><span class="rsv"><img src="icon.png" alt="" width="48" height="48"></span></div>
    <div class="apanel">
    <div class="server">25時、ナイトコードで。<svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M3 5l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></div>
-   <nav class="chans" aria-label="Channels">
+   <button class="cat" type="button" aria-expanded="true" aria-controls="cat-text"><svg class="chev" width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 4.5l3 3 3-3" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>Text Channels</button>
+   <nav class="chans" id="cat-text" aria-label="Text channels">
     <button class="ch" data-v="work" aria-current="true"><span class="ci"></span>作業</button>
-    <button class="ch" data-v="tasks" aria-current="false"><span class="ci"></span>タスク <small style="opacity:.6;font-size:13px">tasks</small></button>
-    <button class="ch" data-v="settings" aria-current="false"><span class="ci"></span>設定 <small style="opacity:.6;font-size:13px">settings</small></button>
+    <button class="ch" data-v="tasks" aria-current="false"><span class="ci"></span>タスク</button>
+    <button class="ch" data-v="settings" aria-current="false"><span class="ci"></span>設定</button>
    </nav>
-   <div class="sec">&gt; ボイスチャット</div>
+   <button class="cat" type="button" aria-expanded="true" aria-controls="cat-voice"><svg class="chev" width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 4.5l3 3 3-3" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>Voice Channels</button>
+   <div id="cat-voice">
+   <div class="vch"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M11.4 4.2a1 1 0 0 1 1.6.8v14a1 1 0 0 1-1.6.8L6.7 16H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1h2.7zM15.5 8.5a1 1 0 0 1 1.4 0 5 5 0 0 1 0 7 1 1 0 1 1-1.4-1.4 3 3 0 0 0 0-4.2 1 1 0 0 1 0-1.4zm2.8-2.8a1 1 0 0 1 1.4 0 9 9 0 0 1 0 12.6 1 1 0 0 1-1.4-1.4 7 7 0 0 0 0-9.8 1 1 0 0 1 0-1.4z"/></svg><span>ボイスチャット</span></div>
+   <ul class="vc vcin" id="mem" role="radiogroup" aria-label="Work buddy"></ul>
    <div class="cm" role="group" aria-label="Who is in the call"><button data-cm="0">Everyone</button><button data-cm="1">Just my buddy</button></div>
-   <ul class="vc" id="mem" role="radiogroup" aria-label="Work buddy"></ul>
    <div class="callbar"><button id="hang" class="hang" type="button"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 9c-1.6 0-3.15.25-4.6.72v3.1c0 .39-.23.74-.56.9-.98.49-1.87 1.12-2.66 1.85-.18.18-.43.28-.7.28-.28 0-.53-.11-.71-.29L.29 13.08a1 1 0 0 1 0-1.41C3.34 8.78 7.46 7 12 7s8.66 1.78 11.71 4.67a1 1 0 0 1 0 1.41l-2.48 2.48c-.18.18-.43.29-.71.29-.27 0-.52-.11-.7-.28a11.3 11.3 0 0 0-2.67-1.85.996.996 0 0 1-.56-.9v-3.1C15.15 9.25 13.6 9 12 9z"/></svg><span>Hang up</span></button></div>
-   <div class="sec">&gt; オフライン</div>
+   </div>
+   <button class="cat" type="button" aria-expanded="true" aria-controls="memoff"><svg class="chev" width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 4.5l3 3 3-3" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>オフライン</button>
    <ul class="vc" id="memoff" aria-label="Not in the call"></ul>
    <p class="hint">Click a member to make them your work buddy, or click someone offline to invite them. Choose "Just my buddy" to study one-on-one. The mic button takes someone out of the call or invites them back.</p>
    </div>
@@ -253,6 +275,7 @@ form.send .ic{display:flex;gap:12px;color:var(--mute);align-items:center}
 <style>
 .pane{flex:1;overflow-y:auto;padding:20px 26px 28px}
 .pane h2{margin:0 0 12px;font-size:20px}
+.pane .box+h2,.pane .presets+h2{margin-top:28px}
 .box{background:var(--card);border-radius:12px;padding:6px 20px;max-width:640px}
 .bk{margin-top:18px;padding-top:12px;border-top:1px solid #ffffff14}.bkb{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}.bkb .btn{display:inline-flex;align-items:center}#bk-text{width:100%;box-sizing:border-box;margin-top:8px;border-radius:10px;border:1px solid var(--line);background:var(--in);color:inherit;font:13px monospace;padding:8px}.bk summary{cursor:pointer;color:var(--mute);font-size:14px;min-height:32px}kbd{border:1px solid var(--line);border-radius:5px;padding:1px 6px;font-size:13px;background:#ffffff0d}
 .row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid #ffffff14;flex-wrap:wrap}
@@ -360,38 +383,54 @@ form.add input{flex:1;height:46px;border-radius:10px;border:1px solid var(--line
    </section>
 
    <section class="view pane" id="v-settings" hidden aria-label="Settings">
-    <h2>Timer settings</h2>
+    <h2>Timer</h2>
     <div class="box">
      <div class="row"><label for="s-focus">Focus (min)</label><div class="num"><button data-step="focus,-1" aria-label="Less focus time">−</button><input id="s-focus" type="number" min="1" max="180" inputmode="numeric"><button data-step="focus,1" aria-label="More focus time">+</button></div></div>
      <div class="row"><label for="s-short">Short break (min)</label><div class="num"><button data-step="short,-1" aria-label="Less short break">−</button><input id="s-short" type="number" min="1" max="60" inputmode="numeric"><button data-step="short,1" aria-label="More short break">+</button></div></div>
      <div class="row"><label for="s-long">Long break (min)</label><div class="num"><button data-step="long,-1" aria-label="Less long break">−</button><input id="s-long" type="number" min="1" max="90" inputmode="numeric"><button data-step="long,1" aria-label="More long break">+</button></div></div>
      <div class="row"><label for="s-every">Sessions before long break</label><div class="num"><button data-step="every,-1" aria-label="Fewer sessions">−</button><input id="s-every" type="number" min="1" max="12" inputmode="numeric"><button data-step="every,1" aria-label="More sessions">+</button></div></div>
-     <div class="row"><label for="s-uname">Your name</label><input id="s-uname" type="text" maxlength="20" placeholder="you" autocomplete="nickname"></div>
-     <div class="row"><label for="s-accent">Accent colour</label><select id="s-accent"><option value="buddy">Match my work buddy</option><option value="#bb6688">K (pink)</option><option value="#8888cc">Yuki (lavender)</option><option value="#c79a6e">Enanan (brown)</option><option value="#e09ac4">Amia (pink)</option><option value="#985099">Nightcord (purple)</option><option value="#5fa8b8">Teal</option><option value="#e0b04f">Gold</option></select></div>
-     <div class="row"><label for="s-ucol">Your colour</label><select id="s-ucol"><option value="#6e6690">Dusk purple</option><option value="#bb6688">Rose</option><option value="#8888cc">Lavender</option><option value="#ccaa88">Sand</option><option value="#ddaacc">Pink</option><option value="#5a8a9a">Teal</option><option value="#555566">Night grey</option></select></div>
-     <div class="row"><label for="s-ubd">Your birthday <small style="color:var(--dim)">(year is ignored)</small></label><input id="s-ubd" type="date"></div>
-     <div class="row"><label for="s-city">Your city</label><select id="s-city"><option value="dublin">Dublin, Ireland</option><option value="daegu">Daegu, South Korea</option></select></div>
-     <div class="row"><label for="s-wx">Weather</label><select id="s-wx"><option value="auto">Auto</option><option value="sunny">Sunny / clear</option><option value="cloudy">Cloudy</option><option value="rain">Rain</option><option value="snow">Snow</option><option value="hot">Hot</option><option value="cold">Cold</option><option value="windy">Windy / stormy</option></select></div>
-     <div class="row"><label for="s-sfx">Sounds (join, leave, messages)</label><input class="sw" id="s-sfx" type="checkbox"></div>
-     <div class="row"><label for="s-amb">Background sound</label><select id="s-amb"><option value="auto">Match the weather</option><option value="rain">Rain on the window</option><option value="heavy-rain">Heavy rain</option><option value="wind">Wind</option><option value="wind-in-trees">Wind in the trees</option><option value="off">Off</option></select></div>
-     <div class="row"><label for="s-ambv">Background sound volume</label><input id="s-ambv" type="range" min="0" max="1" step="0.02" aria-label="Background sound volume"></div>
-     <div class="row"><label for="s-focusm">Focus mode (hide the chat)</label><input class="sw" id="s-focusm" type="checkbox"></div>
-     <div class="row"><label for="s-sched">Members come and go (school, etc.)</label><input class="sw" id="s-sched" type="checkbox"></div>
-     <div class="row"><label for="s-schedb">Buddy follows the schedule in "Just my buddy"</label><input class="sw" id="s-schedb" type="checkbox"></div>
-     <div class="row app-only" hidden><label for="s-notif">Phone notifications</label><select id="s-notif"><option value="all">Timer and messages</option><option value="timer">Timer only</option><option value="off">Off</option></select></div>
-     <div class="row app-only" hidden id="live-row"><label>Live timer <small style="color:var(--dim)">(status bar pill, Now Bar)</small><br><small id="live-st" style="color:var(--dim)"></small></label><button class="btn" id="live-open" type="button">Settings</button></div>
-     <div class="row app-only" hidden><label for="s-vib">Vibration</label><select id="s-vib"><option value="short">Short</option><option value="medium">Medium</option><option value="long">Long</option><option value="off">Off</option></select></div>
-     <div class="row web-only"><label for="s-wnotif">Notifications when a session ends</label><input class="sw" id="s-wnotif" type="checkbox"></div>
      <div class="row"><label for="s-auto">Auto-start next session</label><input class="sw" id="s-auto" type="checkbox"></div>
-     <div class="row"><label for="s-sound">Chime</label><select id="s-sound"><option value="bell">Soft bell</option><option value="synth">Synth arpeggio</option><option value="off">Off</option></select></div>
-     <div class="row"><label for="s-vol">Volume</label><input id="s-vol" type="range" min="0" max="1" step="0.05"></div>
     </div>
     <div class="presets" aria-label="Presets">
      <button data-p="25,5,15,4">Classic 25 / 5</button>
      <button data-p="50,10,25,3">Deep 50 / 10</button>
      <button data-p="90,15,30,2">All-nighter 90 / 15</button>
-     <button id="test">Test chime</button>
+    </div>    <h2>Sound</h2>
+    <div class="box">
+     <div class="row"><label for="s-sound">Chime</label><select id="s-sound"><option value="bell">Soft bell</option><option value="synth">Synth arpeggio</option><option value="off">Off</option></select></div>
+     <div class="row"><label for="s-vol">Volume</label><input id="s-vol" type="range" min="0" max="1" step="0.05"></div>
+     <div class="row"><span>Test the chime</span><button class="btn" id="test" type="button">Test chime</button></div>
+     <div class="row"><label for="s-sfx">Sounds (join, leave, messages)</label><input class="sw" id="s-sfx" type="checkbox"></div>
+     <div class="row"><label for="s-amb">Background sound</label><select id="s-amb"><option value="auto">Match the weather</option><option value="rain">Rain on the window</option><option value="rain-on-umbrella">Rain on an umbrella</option><option value="heavy-rain">Heavy rain</option><option value="wind">Wind</option><option value="wind-in-trees">Wind in the trees</option><option value="off">Off</option></select></div>
+     <div class="row"><label for="s-ambv">Background sound volume</label><input id="s-ambv" type="range" min="0" max="1" step="0.02" aria-label="Background sound volume"></div>
     </div>
+    <h2>Notifications</h2>
+    <div class="box">
+     <div class="row app-only" hidden><label for="s-notif">Phone notifications</label><select id="s-notif"><option value="all">Timer and messages</option><option value="timer">Timer only</option><option value="off">Off</option></select></div>
+     <div class="row app-only" hidden><label for="s-vib">Vibration</label><select id="s-vib"><option value="short">Short</option><option value="medium">Medium</option><option value="long">Long</option><option value="off">Off</option></select></div>
+     <div class="row app-only" hidden><label for="s-buzz">Vibrate when a session ends, even on mute</label><input class="sw" id="s-buzz" type="checkbox"></div>
+     <div class="row app-only" hidden id="live-row"><label>Live timer <small style="color:var(--dim)">(status bar pill, Now Bar)</small><br><small id="live-st" style="color:var(--dim)"></small></label><button class="btn" id="live-open" type="button">Settings</button></div>
+     <div class="row web-only"><label for="s-wnotif">Notifications when a session ends</label><input class="sw" id="s-wnotif" type="checkbox"></div>
+    </div>
+    <h2>Call</h2>
+    <div class="box">
+     <div class="row"><label for="s-sched">Members come and go (school, etc.)</label><input class="sw" id="s-sched" type="checkbox"></div>
+     <div class="row"><label for="s-schedb">Buddy follows the schedule in "Just my buddy"</label><input class="sw" id="s-schedb" type="checkbox"></div>
+     <div class="row"><label for="s-focusm">Focus mode (hide the chat)</label><input class="sw" id="s-focusm" type="checkbox"></div>
+    </div>
+    <h2>You</h2>
+    <div class="box">
+     <div class="row"><label for="s-uname">Your name</label><input id="s-uname" type="text" maxlength="20" placeholder="you" autocomplete="nickname"></div>
+     <div class="row"><label for="s-ucol">Your colour</label><select id="s-ucol"><option value="#6e6690">Dusk purple</option><option value="#bb6688">Rose</option><option value="#8888cc">Lavender</option><option value="#ccaa88">Sand</option><option value="#ddaacc">Pink</option><option value="#5a8a9a">Teal</option><option value="#555566">Night grey</option></select></div>
+     <div class="row"><label for="s-ubd">Your birthday <small style="color:var(--dim)">(year is ignored)</small></label><input id="s-ubd" type="date"></div>
+     <div class="row"><label for="s-city">Your city</label><select id="s-city"><option value="dublin">Dublin, Ireland</option><option value="daegu">Daegu, South Korea</option></select></div>
+     <div class="row"><label for="s-wx">Weather</label><select id="s-wx"><option value="auto">Auto</option><option value="sunny">Sunny / clear</option><option value="cloudy">Cloudy</option><option value="rain">Rain</option><option value="snow">Snow</option><option value="hot">Hot</option><option value="cold">Cold</option><option value="windy">Windy / stormy</option></select></div>
+    </div>
+    <h2>Appearance</h2>
+    <div class="box">
+     <div class="row"><label for="s-accent">Accent colour</label><select id="s-accent"><option value="buddy">Match my work buddy</option><option value="#bb6688">K (pink)</option><option value="#8888cc">Yuki (lavender)</option><option value="#c79a6e">Enanan (brown)</option><option value="#e09ac4">Amia (pink)</option><option value="#985099">Nightcord (purple)</option><option value="#5fa8b8">Teal</option><option value="#e0b04f">Gold</option></select></div>
+    </div>
+
     <div class="bk">
      <b>Backup</b>
      <p class="fine">Saves your settings, tasks, pins, chat history and song progress to a file, so you can move them to another device or the app later.</p>
@@ -454,9 +493,9 @@ const AV0={
 const AV=Object.assign({},AV0,{kanade:IMG('k'),mafuyu:IMG('yuki'),ena:IMG('ena'),mizuki:IMG('amia')});
 const MICOFF='<svg width="16" height="18" viewBox="0 0 16 18" aria-hidden="true"><rect x="5" y="1" width="6" height="10" rx="3" fill="currentColor"/><path d="M2.5 8a5.5 5.5 0 0 0 11 0M8 13.5V17M5 17h6" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M1.5 1.5l13 15" stroke="#ef5199" stroke-width="1.8"/></svg>';
 const MIC='<svg width="14" height="18" viewBox="0 0 14 18" aria-hidden="true"><rect x="4" y="1" width="6" height="10" rx="3" fill="currentColor"/><path d="M1.5 8a5.5 5.5 0 0 0 11 0M7 13.5V17M4 17h6" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>';
-const CI='<svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true"><circle cx="11" cy="11" r="10" fill="currentColor"/><circle cx="11" cy="11" r="6" fill="var(--side)"/><circle cx="14" cy="8.5" r="5.5" fill="currentColor"/><circle cx="9.6" cy="11" r="1" fill="var(--side)"/><circle cx="12.4" cy="11" r="1" fill="var(--side)"/></svg>';
+const CI='<svg class="hash" width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 3.5 7.5 20.5M16.5 3.5l-2 17M4 8.5h17M3 15.5h17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
 document.querySelectorAll('.ci').forEach(e=>e.outerHTML=CI);
-const D={focus:25,short:5,long:15,every:4,auto:false,sound:'bell',vol:.6,acc:'kanade',solo:false,uname:'',ucol:'#6e6690',city:'dublin',wx:'auto',sfx:true,amb:'auto',focusMode:false,sched:false,schedBuddy:true,call:['kanade','mafuyu','ena','mizuki'],notif:'all',vib:'medium',wnotif:false,ambVol:.5,accent:'buddy',awake:false,deaf:false};
+const D={focus:25,short:5,long:15,every:4,auto:false,sound:'bell',vol:.6,acc:'kanade',solo:false,uname:'',ucol:'#6e6690',city:'dublin',wx:'auto',sfx:true,amb:'auto',focusMode:false,sched:false,schedBuddy:true,call:['kanade','mafuyu','ena','mizuki'],notif:'all',vib:'medium',wnotif:false,ambVol:.5,accent:'buddy',awake:false,deaf:false,buzz:false};
 const store={get(k,d){try{const v=localStorage.getItem('nc25-'+k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem('nc25-'+k,JSON.stringify(v))}catch(e){}}};
 const FIRST=store.get('set',null)===null;var mlReady=false;
 const S=Object.assign({},D,store.get('set',{}));if(!Array.isArray(S.call)||!S.call.length)S.call=D.call.slice();
@@ -1353,7 +1392,7 @@ function songTick(){const open=STG.map(x=>x.k).filter(k=>song.p[k]<N4);if(!open.
  store.set('song',song);paintSong()}
 
 /* ambient: real recordings (CC0 / Pixabay Content License, via the open-source Moodist app), looped with a crossfade */
-const AMB={rain:'sounds/rain.mp3','heavy-rain':'sounds/heavy-rain.mp3',wind:'sounds/wind.mp3','wind-in-trees':'sounds/wind-in-trees.mp3'};
+const AMB={rain:'sounds/rain.mp3','rain-on-umbrella':'sounds/rain-on-umbrella.mp3','heavy-rain':'sounds/heavy-rain.mp3',wind:'sounds/wind.mp3','wind-in-trees':'sounds/wind-in-trees.mp3'};
 let amb=null,ambKind=null,ambTok=0;const ambBufs={};
 // Played through Web Audio rather than an <audio> element: on Android an <audio> element takes
 // "audio focus", which pauses Spotify (and gets paused by it). Web Audio plays alongside other apps.
@@ -1599,6 +1638,7 @@ $('bk-paste').onclick=()=>{const v=$('bk-text').value.trim();if(v)bkLoad(v)};
 document.addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||e.altKey||e.repeat)return;const t=e.target;if(t.closest&&t.closest('input,textarea,select,button,[contenteditable]'))return;if(e.key==='s'||e.key==='S'){$('skip').click()}});
 left=total=S.focus*60;schedTick(true);sync();paintMem();paintCM();paintTasks();paintStats();paintSong();draw();
 stagger();
+document.querySelectorAll('.cat').forEach(b=>b.onclick=()=>{const on=b.getAttribute('aria-expanded')!=='true';b.setAttribute('aria-expanded',on);const t=$(b.getAttribute('aria-controls'));if(t)t.hidden=!on});
 /* phone layout: drawer like Discord on mobile */
 const isPhone=()=>matchMedia('(max-width:760px)').matches;
 function drawer(open){document.body.classList.toggle('drawer',open);$('menubtn').setAttribute('aria-expanded',open);const a=$('drawer');a.style.transform='';a.classList.remove('drag')}
@@ -1708,7 +1748,7 @@ if(FIRST){greeted=true;const W=[["kanade", "oh... someone new. welcome{,u}. im K
 
 /* deafen and keep-awake */
 function paintDeaf(){const b=$('u-deaf');b.setAttribute('aria-pressed',!!S.deaf);b.setAttribute('aria-label',S.deaf?'Undeafen':'Deafen');b.title=S.deaf?'Undeafen':'Deafen'}
-$('u-deaf').onclick=()=>{S.deaf=!S.deaf;save();paintDeaf();ensureAudio();if(ac){OUT();updAmb()}if(typeof ncOngoing==='function')ncOngoing()};paintDeaf();
+$('u-deaf').onclick=()=>{S.deaf=!S.deaf;save();paintDeaf();ensureAudio();if(ac){OUT();updAmb();(ac.state==='running'?Promise.resolve():ac.resume()).then(()=>{OUT();updAmb()}).catch(()=>{})}if(typeof ncOngoing==='function')ncOngoing()};paintDeaf();
 let wl=null;
 async function holdAwake(){if(window.NC&&NC.keepAwake){NC.keepAwake(!!S.awake);return}
  try{if(S.awake&&!document.hidden&&!wl&&'wakeLock' in navigator){wl=await navigator.wakeLock.request('screen');wl.addEventListener('release',()=>{wl=null})}else if(!S.awake&&wl){const w=wl;wl=null;await w.release()}}catch(e){}}
@@ -1747,15 +1787,16 @@ function ncChat(k,txt){if(!window.NC||!NC.chat||S.notif!=='all'||!ncAway()||!NCA
 var ncKey='',ncOffT=null;
 function ncOngoing(){if(!window.NC||!NC.timer)return;const lab=mode==='focus'?'Focus time · session '+(done%S.every+1)+' of '+S.every:mode==='short'?'Short break':'Long break';
  const st=S.notif==='off'?'off':running?'run':(left>0.5&&left<total-0.5)?'pause':'off';
- const key=st==='run'?st+Math.round(endAt/1000)+lab+S.deaf:st==='pause'?st+Math.round(left)+lab+S.deaf:'off';
+ const key=st==='run'?st+Math.round(endAt/1000)+lab+S.deaf+S.buzz+S.vib:st==='pause'?st+Math.round(left)+lab+S.deaf:'off';
  if(key===ncKey)return;ncKey=key;clearTimeout(ncOffT);
  if(st==='off'){ncOffT=setTimeout(()=>NC.timer({state:'off'}),1500);return}
- NC.timer({state:st,endAt,leftMs:Math.max(0,left*1000),label:lab,deaf:!!S.deaf,short:mode==='focus'?'Focus session · '+(done%S.every+1)+' of '+S.every:mode==='short'?'Short break':'Long break'})}
+ NC.timer({state:st,endAt,leftMs:Math.max(0,left*1000),label:lab,deaf:!!S.deaf,buzz:S.buzz?({short:250,medium:500,long:900}[S.vib]||500):0,short:mode==='focus'?'Focus session · '+(done%S.every+1)+' of '+S.every:mode==='short'?'Short break':'Long break'})}
 window.NCaction=a=>{if(a==='pause'&&running)$('go').click();else if(a==='resume'&&!running)$('go').click();else if(a==='reset')$('reset').click();else if(a==='deaf')$('u-deaf').click()};
-window.NCback=()=>{if(window.NCdlg){window.NCdlg();return true}if(profClose){profClose();return true}if(rxPick){closeRx();return true}if(document.body.classList.contains('mdrawer')){mlist(false);return true}if(document.body.classList.contains('drawer')){drawer(false);return true}const w=document.querySelector('.ch[data-v="work"]');const cur=document.querySelector('.ch[aria-current="true"]');if(w&&cur&&cur!==w){w.click();return true}return false};
+window.NCback=()=>{if(window.fsClose){fsClose();return true}if(window.NCdlg){window.NCdlg();return true}if(profClose){profClose();return true}if(rxPick){closeRx();return true}if(document.body.classList.contains('mdrawer')){mlist(false);return true}if(document.body.classList.contains('drawer')){drawer(false);return true}const w=document.querySelector('.ch[data-v="work"]');const cur=document.querySelector('.ch[aria-current="true"]');if(w&&cur&&cur!==w){w.click();return true}return false};
 if(window.NC)document.querySelectorAll('.web-only').forEach(e=>e.hidden=true);else{const w=$('s-wnotif');w.checked=S.wnotif&&'Notification' in window&&Notification.permission==='granted';w.onchange=async e=>{if(!e.target.checked){S.wnotif=false;save();return}let p='denied';try{p=await Notification.requestPermission()}catch(x){}S.wnotif=p==='granted';e.target.checked=S.wnotif;save();if(!S.wnotif)sysLine('Notifications are blocked here. You can allow them in your browser settings.')}}
 if(window.NC){document.querySelectorAll('.app-only').forEach(e=>e.hidden=false);$('nc-ver').textContent='v'+NC.version;
  $('s-notif').value=S.notif;$('s-notif').onchange=e=>{S.notif=e.target.value;save();if(S.notif!=='off')NC.permit();if(running){ncDisarm();ncArm()}draw()};
+ $('s-buzz').checked=!!S.buzz;$('s-buzz').onchange=e=>{S.buzz=e.target.checked;save();draw()};
  $('s-vib').value=S.vib;$('s-vib').onchange=e=>{S.vib=e.target.value;save();ncBuzz()};
  $('go').addEventListener('click',()=>{if(S.notif!=='off'&&!store.get('permAsked',false)){store.set('permAsked',true);NC.permit()}});
  const showUpd=u=>{let b=$('upd');if(store.get('updSkip','')===u.version&&!u.manual)return;if(!b){b=document.createElement('div');b.id='upd';b.setAttribute('role','status');document.body.appendChild(b)}
@@ -1764,6 +1805,29 @@ if(window.NC){document.querySelectorAll('.app-only').forEach(e=>e.hidden=false);
  const chk=async manual=>{if(manual)$('nc-updmsg').textContent='Checking...';const u=await NC.checkUpdate();if(u){u.manual=manual;showUpd(u);if(manual)$('nc-updmsg').textContent='Update found.'}else if(manual)$('nc-updmsg').textContent='Youre on the newest version.'};
  const liveChk=async()=>{const r=await NC.liveStatus();if(!r||!r.supported){$('live-row').hidden=true;return}$('live-st').textContent=r.allowed?'Allowed':'Turned off for this app';};liveChk();$('live-open').onclick=()=>NC.openLiveSettings();document.addEventListener('visibilitychange',()=>{if(!document.hidden)liveChk()});
  $('nc-upd').onclick=()=>chk(true);setTimeout(()=>chk(false),4000);setInterval(()=>chk(false),6*36e5)}
+/* dropdowns drawn in the app's own colours instead of the phone's */
+var fsClose=null;
+const FSCHEV='<svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M3 5l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>';
+function fancySelect(sel){if(sel.dataset.fs)return;sel.dataset.fs=1;sel.classList.add('fsd');
+ const b=document.createElement('button');b.type='button';b.className='fsel';b.setAttribute('aria-haspopup','listbox');b.setAttribute('aria-expanded','false');
+ if(sel.id){b.id=sel.id+'-fs';const lab=document.querySelector('label[for="'+sel.id+'"]');if(lab)lab.htmlFor=b.id}
+ const paint=()=>{const o=sel.options[sel.selectedIndex];b.innerHTML='<span></span>'+FSCHEV;b.firstChild.textContent=o?o.textContent:''};paint();
+ sel.addEventListener('change',paint);sel.after(b);sel._fsPaint=paint;
+ b.onclick=()=>{if(fsClose)fsClose();const back=document.createElement('div');back.className='fsback';const pop=document.createElement('div');pop.className='fspop';pop.setAttribute('role','listbox');
+  const isCol=/^#[0-9a-f]{6}$/i;
+  [...sel.options].forEach((o,i)=>{const it=document.createElement('button');it.type='button';it.setAttribute('role','option');it.setAttribute('aria-selected',i===sel.selectedIndex);
+   it.innerHTML='<span></span>'+(isCol.test(o.value)?'<i class="sw0" style="background:'+o.value+'"></i>':'');it.firstChild.textContent=o.textContent;
+   it.onclick=()=>{sel.selectedIndex=i;sel.dispatchEvent(new Event('change',{bubbles:true}));close();b.focus()};pop.appendChild(it)});
+  document.body.append(back,pop);const r=b.getBoundingClientRect();pop.style.minWidth=Math.max(r.width,200)+'px';
+  const pr=pop.getBoundingClientRect();let top=r.bottom+6;if(top+pr.height>innerHeight-8)top=Math.max(8,r.top-pr.height-6);
+  pop.style.top=top+'px';pop.style.left=Math.max(8,Math.min(innerWidth-pr.width-8,r.left))+'px';
+  const opts=[...pop.children];let k=Math.max(0,sel.selectedIndex);opts[k].focus();opts[k].scrollIntoView({block:'nearest'});
+  pop.onkeydown=e=>{if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();k=(k+(e.key==='ArrowDown'?1:-1)+opts.length)%opts.length;opts[k].focus()}else if(e.key==='Escape'||e.key==='Tab'){e.preventDefault();close();b.focus()}};
+  const close=()=>{back.remove();pop.remove();b.setAttribute('aria-expanded','false');fsClose=null};back.onclick=close;fsClose=close;b.setAttribute('aria-expanded','true')}}
+document.querySelectorAll('#v-settings select').forEach(fancySelect);
+new MutationObserver(ms=>ms.forEach(m=>m.addedNodes.forEach(n=>{if(n.nodeType===1)n.querySelectorAll&&n.querySelectorAll('.welcome select').forEach(fancySelect)}))).observe(document.body,{childList:true});
+document.querySelectorAll('.welcome select').forEach(fancySelect);
+{const sv=Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype,'value');Object.defineProperty(HTMLSelectElement.prototype,'value',{get(){return sv.get.call(this)},set(v){sv.set.call(this,v);if(this._fsPaint)this._fsPaint()},configurable:true})}
 }
 
 document.querySelectorAll('input[type=range]').forEach(r=>{const u=()=>r.style.setProperty('--v',((r.value-r.min)/(r.max-r.min)*100)+'%');r.addEventListener('input',u);u();setTimeout(u,300)});
