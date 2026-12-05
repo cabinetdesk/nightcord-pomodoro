@@ -18,6 +18,8 @@
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Zen Kaku Gothic New",system-ui,sans-serif;overflow-x:clip}
 button,input,select{font:inherit;color:inherit}
 :focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+html.native *{-webkit-tap-highlight-color:transparent}
+html.native :focus,html.native :focus-visible{outline:none!important}
 html.native body{padding:max(env(safe-area-inset-top),var(--safe-area-inset-top,0px)) max(env(safe-area-inset-right),var(--safe-area-inset-right,0px)) max(env(safe-area-inset-bottom),var(--safe-area-inset-bottom,0px)) max(env(safe-area-inset-left),var(--safe-area-inset-left,0px))}
 #upd{display:flex;gap:12px;align-items:center;justify-content:space-between;background:var(--act);border:1px solid var(--line);border-radius:10px;padding:10px 14px;margin:0 auto 10px;max-width:1240px;font-size:14px}
 #upd[hidden]{display:none}
@@ -1535,7 +1537,7 @@ function ncBuzz(){ncWeb();if(window.NC&&S.vib!=='off'&&!ncAway())NC.vibrate({sho
 var ncBg=false;const ncAway=()=>document.hidden||ncBg;
 window.NCstate=on=>{ncBg=!on;if(on&&window.NC&&NC.clearChat)NC.clearChat()};
 var NCAV={kanade:'k',mafuyu:'yuki',ena:'ena',mizuki:'amia'};
-function ncChat(k,txt){if(!window.NC||!NC.chat||S.notif!=='all'||!ncAway()||!NCAV[k])return;NC.chat({name:NCK(k),text:String(txt),avatar:'public/av/'+NCAV[k]+'.webp',vib:S.vib!=='off'})}
+function ncChat(k,txt){if(!window.NC||!NC.chat||S.notif!=='all'||!ncAway()||!NCAV[k])return;NC.chat({name:NCK(k),text:String(txt),avatar:'public/av/'+NCAV[k]+'.webp',vib:S.vib!=='off',me:S.uname||'you'})}
 var ncKey='',ncOffT=null;
 function ncOngoing(){if(!window.NC||!NC.timer)return;const lab=mode==='focus'?'Focus time · session '+(done%S.every+1)+' of '+S.every:mode==='short'?'Short break':'Long break';
  const st=S.notif==='off'?'off':running?'run':(left>0.5&&left<total-0.5)?'pause':'off';

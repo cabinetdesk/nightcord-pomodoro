@@ -13,6 +13,10 @@ import android.graphics.Paint;
 import android.graphics.Shader;
 import androidx.core.app.NotificationCompat;
 import androidx.core.app.NotificationManagerCompat;
+import androidx.core.app.Person;
+import androidx.core.graphics.drawable.IconCompat;
+import java.util.ArrayList;
+import java.util.HashMap;
 import com.getcapacitor.Plugin;
 import com.getcapacitor.PluginCall;
 import com.getcapacitor.PluginMethod;
@@ -23,7 +27,10 @@ import java.io.InputStream;
 @CapacitorPlugin(name = "NcNative")
 public class NcNativePlugin extends Plugin {
 
-    private static int nextChatId = 1000;
+    private static final int CHAT_ID = 1000;
+    // the conversation shown in the group chat notification: {name, text, avatar path, time}
+    private static final ArrayList<String[]> messages = new ArrayList<>();
+    private static final HashMap<String, Bitmap> avatars = new HashMap<>();
     private static NcNativePlugin instance;
 
     @Override
@@ -68,32 +75,46 @@ public class NcNativePlugin extends Plugin {
         }
         Intent open = new Intent(ctx, MainActivity.class).setFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP);
         PendingIntent pi = PendingIntent.getActivity(ctx, 1, open, PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
+        String name = call.getString("name", "");
         String text = call.getString("text", "");
+        String avatarPath = call.getString("avatar", null);
+        messages.add(new String[] { name, text, avatarPath, String.valueOf(System.currentTimeMillis()) });
+        while (messages.size() > 12) messages.remove(0);
+
+        Person me = new Person.Builder().setName(call.getString("me", "you")).setKey("you").build();
+        NotificationCompat.MessagingStyle style = new NotificationCompat.MessagingStyle(me)
+            .setConversationTitle("25時、ナイトコードで。")
+            .setGroupConversation(true);
+        for (String[] m : messages) {
+            Person.Builder pb = new Person.Builder().setName(m[0]).setKey(m[0]);
+            Bitmap b = avatar(ctx, m[2]);
+            if (b != null) pb.setIcon(IconCompat.createWithBitmap(b));
+            style.addMessage(m[1], Long.parseLong(m[3]), pb.build());
+        }
         NotificationCompat.Builder b = new NotificationCompat.Builder(ctx, channel)
             .setSmallIcon(R.drawable.ic_stat_nc)
             .setColor(0xFF8888CC)
-            .setContentTitle(call.getString("name", ""))
+            .setContentTitle(name)
             .setContentText(text)
-            .setStyle(new NotificationCompat.BigTextStyle().bigText(text))
+            .setStyle(style)
             .setCategory(NotificationCompat.CATEGORY_MESSAGE)
-            .setGroup("nc-chat")
             .setAutoCancel(true)
             .setContentIntent(pi);
-        Bitmap av = avatar(ctx, call.getString("avatar", null));
+        Bitmap av = avatar(ctx, avatarPath);
         if (av != null) b.setLargeIcon(av);
         try {
             if (NotificationManagerCompat.from(ctx).areNotificationsEnabled()) {
-                NotificationManagerCompat.from(ctx).notify(nextChatId++, b.build());
+                NotificationManagerCompat.from(ctx).notify(CHAT_ID, b.build());
             }
         } catch (SecurityException e) {
             // notifications not allowed; nothing to do
         }
-        if (nextChatId > 1900) nextChatId = 1000;
         call.resolve();
     }
 
     @PluginMethod
     public void clearChat(PluginCall call) {
+        messages.clear();
         NotificationManagerCompat nm = NotificationManagerCompat.from(getContext());
         for (int i = 1000; i <= 1900; i++) nm.cancel(i);
         call.resolve();
@@ -101,6 +122,7 @@ public class NcNativePlugin extends Plugin {
 
     private static Bitmap avatar(Context ctx, String path) {
         if (path == null) return null;
+        if (avatars.containsKey(path)) return avatars.get(path);
         try (InputStream in = ctx.getAssets().open(path)) {
             Bitmap src = BitmapFactory.decodeStream(in);
             if (src == null) return null;
@@ -109,6 +131,7 @@ public class NcNativePlugin extends Plugin {
             Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
             p.setShader(new BitmapShader(src, Shader.TileMode.CLAMP, Shader.TileMode.CLAMP));
             new Canvas(out).drawCircle(s / 2f, s / 2f, s / 2f, p);
+            avatars.put(path, out);
             return out;
         } catch (Exception e) {
             return null;

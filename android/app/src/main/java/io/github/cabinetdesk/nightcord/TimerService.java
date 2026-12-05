@@ -75,6 +75,7 @@ public class TimerService extends Service {
     }
 
     static Notification build(Context c) {
+        if (Build.VERSION.SDK_INT >= 36) return buildLive(c);
         RemoteViews v = new RemoteViews(c.getPackageName(), R.layout.nc_timer_notif);
         long now = SystemClock.elapsedRealtime();
         if (run) {
@@ -108,6 +109,46 @@ public class TimerService extends Service {
             .setForegroundServiceBehavior(NotificationCompat.FOREGROUND_SERVICE_IMMEDIATE)
             .setContentIntent(pi)
             .build();
+    }
+
+    /**
+     * Android 16 and newer: a "Live Update". It stays at the top of the notifications, shows the
+     * countdown in a chip in the status bar and on the lock screen, and can appear in Samsung's Now Bar.
+     * Live Updates must use the standard layout, so this one has no custom view.
+     */
+    private static Notification buildLive(Context c) {
+        Intent open = new Intent(c, MainActivity.class).setFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP);
+        PendingIntent pi = PendingIntent.getActivity(c, 0, open, PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
+        PendingIntent toggle = PendingIntent.getService(c, 2, new Intent(c, TimerService.class).setAction(run ? "nc.pause" : "nc.resume"), PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
+        PendingIntent reset = PendingIntent.getService(c, 3, new Intent(c, TimerService.class).setAction("nc.reset"), PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
+        Notification.Builder b = new Notification.Builder(c, CHANNEL)
+            .setSmallIcon(R.drawable.ic_stat_nc)
+            .setColor(0xFF8888CC)
+            .setOngoing(true)
+            .setOnlyAlertOnce(true)
+            .setCategory(Notification.CATEGORY_STOPWATCH)
+            .setContentIntent(pi)
+            .addAction(new Notification.Action.Builder(null, run ? "Pause" : "Resume", toggle).build())
+            .addAction(new Notification.Action.Builder(null, "Reset", reset).build())
+            .setForegroundServiceBehavior(Notification.FOREGROUND_SERVICE_IMMEDIATE);
+        if (run) {
+            java.text.DateFormat f = android.text.format.DateFormat.getTimeFormat(c);
+            b.setContentTitle(label)
+                .setContentText("Ends at " + f.format(new java.util.Date(endAt)))
+                .setWhen(endAt)
+                .setShowWhen(true)
+                .setUsesChronometer(true)
+                .setChronometerCountDown(true);
+        } else {
+            long sec = Math.max(0, leftMs / 1000);
+            String left = String.format(java.util.Locale.ROOT, "%d:%02d", sec / 60, sec % 60);
+            b.setContentTitle("Paused · " + label)
+                .setContentText(left + " left")
+                .setShowWhen(false)
+                .setShortCriticalText(left);
+        }
+        b.setRequestPromotedOngoing(true);
+        return b.build();
     }
 
     @Override
