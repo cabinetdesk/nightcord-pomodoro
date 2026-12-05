@@ -40,6 +40,29 @@ public class NcNativePlugin extends Plugin {
         instance = this;
     }
 
+    @Override
+    protected void handleOnDestroy() {
+        if (instance == this) instance = null;
+    }
+
+    static boolean alive() {
+        return instance != null;
+    }
+
+    /** Keeps the Quick Settings tile in step with deafen in the app. */
+    @PluginMethod
+    public void setDeaf(PluginCall call) {
+        DeafTile.setDeaf(getContext(), Boolean.TRUE.equals(call.getBoolean("deaf", false)));
+        call.resolve();
+    }
+
+    @PluginMethod
+    public void getDeaf(PluginCall call) {
+        com.getcapacitor.JSObject o = new com.getcapacitor.JSObject();
+        o.put("deaf", DeafTile.isDeaf(getContext()));
+        call.resolve(o);
+    }
+
     /** Pause / resume / reset tapped on the timer notification. */
     static void emit(String action) {
         if (instance == null) return;
