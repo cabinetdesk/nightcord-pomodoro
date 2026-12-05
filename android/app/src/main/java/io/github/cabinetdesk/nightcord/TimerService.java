@@ -24,7 +24,7 @@ import androidx.core.content.ContextCompat;
  */
 public class TimerService extends Service {
 
-    static final String CHANNEL = "nc-timer-top";
+    static final String CHANNEL = "nc-timer-high";
     static final int ID = 4242;
 
     private static volatile boolean alive = false;
@@ -87,11 +87,14 @@ public class TimerService extends Service {
 
     private static void channel(Context c) {
         NotificationManager nm = (NotificationManager) c.getSystemService(Context.NOTIFICATION_SERVICE);
-        if (nm.getNotificationChannel("nc-timer-live") != null) nm.deleteNotificationChannel("nc-timer-live"); // old silent one
+        for (String old : new String[] { "nc-timer-live", "nc-timer-top" }) {
+            if (nm.getNotificationChannel(old) != null) nm.deleteNotificationChannel(old); // older versions of this channel
+        }
         if (nm.getNotificationChannel(CHANNEL) != null) return;
-        // default importance keeps it with your other notifications instead of the silent section,
-        // but with no sound or vibration
-        NotificationChannel ch = new NotificationChannel(CHANNEL, "Timer", NotificationManager.IMPORTANCE_DEFAULT);
+        // high importance ranks it above the chat and other apps' notifications, like the Clock app's timer;
+        // it still makes no sound or vibration
+        NotificationChannel ch = new NotificationChannel(CHANNEL, "Timer", NotificationManager.IMPORTANCE_HIGH);
+        ch.setLockscreenVisibility(Notification.VISIBILITY_PUBLIC);
         ch.setDescription("The countdown while a session is running");
         ch.setSound(null, null);
         ch.enableVibration(false);
@@ -130,7 +133,8 @@ public class TimerService extends Service {
             .setSilent(true)
             .setShowWhen(false)
             .setCategory(NotificationCompat.CATEGORY_STOPWATCH)
-            .setPriority(NotificationCompat.PRIORITY_LOW)
+            .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
+            .setPriority(NotificationCompat.PRIORITY_HIGH)
             .setForegroundServiceBehavior(NotificationCompat.FOREGROUND_SERVICE_IMMEDIATE)
             .setContentIntent(pi)
             .build();
@@ -152,6 +156,7 @@ public class TimerService extends Service {
             .setOngoing(true)
             .setOnlyAlertOnce(true)
             .setCategory(Notification.CATEGORY_STOPWATCH)
+            .setVisibility(Notification.VISIBILITY_PUBLIC) // the time is not private, so show it on the lock screen and Now Bar
             .setContentIntent(pi)
             .addAction(new Notification.Action.Builder(null, run ? "Pause" : "Resume", toggle).build())
             .addAction(new Notification.Action.Builder(null, "Reset", reset).build())
@@ -161,7 +166,10 @@ public class TimerService extends Service {
         String time = sec >= 3600
             ? String.format(java.util.Locale.ROOT, "%d:%02d:%02d", sec / 3600, (sec / 60) % 60, sec % 60)
             : String.format(java.util.Locale.ROOT, "%02d:%02d", sec / 60, sec % 60);
-        b.setContentTitle(time)
+        // bigger time, like the Clock app's timer
+        android.text.SpannableString big = new android.text.SpannableString(time);
+        big.setSpan(new android.text.style.RelativeSizeSpan(1.6f), 0, time.length(), 0);
+        b.setContentTitle(big)
             .setContentText(run ? label : "Paused · " + label)
             .setShowWhen(false)
             .setShortCriticalText(time);

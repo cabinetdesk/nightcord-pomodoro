@@ -19,6 +19,12 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Zen Kaku Goth
 button,input,select{font:inherit;color:inherit}
 :focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 [hidden]{display:none!important}
+.btn.danger{background:#d9534f2e;color:#ffb3b0}.btn.danger:hover{background:#d9534f4d}
+.ncdlg{position:fixed;inset:0;z-index:90;background:#000a;display:grid;place-items:center;padding:20px;animation:pop .2s ease-out}
+.ncdlg>div{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px;max-width:380px;width:100%;box-shadow:0 20px 60px #000a}
+.ncdlg h3{margin:0 0 8px;font-size:18px}.ncdlg p{margin:0 0 18px;color:var(--mute);font-size:15px;line-height:1.5}
+.ncdlg .bkb{justify-content:flex-end}
+.ncdlg .btn.danger{background:#d9534f;color:#fff;font-weight:700}
 html.native *{-webkit-tap-highlight-color:transparent}
 html.native :focus,html.native :focus-visible{outline:none!important}
 html.native body{padding:max(env(safe-area-inset-top),var(--safe-area-inset-top,0px)) max(env(safe-area-inset-right),var(--safe-area-inset-right,0px)) max(env(safe-area-inset-bottom),var(--safe-area-inset-bottom,0px)) max(env(safe-area-inset-left),var(--safe-area-inset-left,0px))}
@@ -340,6 +346,11 @@ form.add input{flex:1;height:46px;border-radius:10px;border:1px solid var(--line
      <div class="bkb"><button class="btn" id="bk-save" type="button">Download backup</button><label class="btn" for="bk-load">Load backup</label><input id="bk-load" type="file" accept=".json,application/json" hidden></div>
      <details><summary>Copy or paste the backup as text instead</summary><textarea id="bk-text" rows="4" aria-label="Backup text" spellcheck="false"></textarea><div class="bkb"><button class="btn" id="bk-copy" type="button">Show and copy</button><button class="btn" id="bk-paste" type="button">Load from text</button></div></details>
      <p class="fine" id="bk-msg" role="status"></p>
+    </div>
+    <div class="bk">
+     <b>Start fresh</b>
+     <p class="fine">Clear the chat, or wipe everything (settings, tasks, pins, chat, song progress) as if you just installed it. Make a backup first if you might want it back.</p>
+     <div class="bkb"><button class="btn" id="rs-chat" type="button">Clear chat</button><button class="btn danger" id="rs-all" type="button">Reset all data</button></div>
     </div>
     <p class="fine app-only" hidden>Nightcord Pomodoro <span id="nc-ver"></span> · <button class="btn" id="nc-upd" type="button">Check for updates</button> <span id="nc-updmsg" role="status"></span></p>
     <p class="fine">Shortcuts on a keyboard: <kbd>Space</kbd> start or pause, <kbd>S</kbd> skip, <kbd>R</kbd> reset.</p>
@@ -1531,6 +1542,19 @@ document.querySelectorAll('.ch').forEach(b=>b.addEventListener('click',()=>{if(i
 let uKey='';function paintU(){const k=(S.uname||'you')+'|'+(S.ucol||'')+'|'+youIn;if(k===uKey)return;uKey=k;$('u-nm').textContent=S.uname||'you';$('u-av').innerHTML=AV.you.replace('#6e6690',S.ucol||'#6e6690');$('u-st').textContent=youIn?'in voice':'online'}
 paintU();setInterval(paintU,1000);
 
+/* start fresh */
+function ncConfirm(title,body,yes,fn){const d=document.createElement('div');d.className='ncdlg';d.setAttribute('role','alertdialog');d.setAttribute('aria-modal','true');
+ d.innerHTML='<div><h3></h3><p></p><div class="bkb"><button class="btn" type="button">Cancel</button><button class="btn danger" type="button"></button></div></div>';
+ d.querySelector('h3').textContent=title;d.querySelector('p').textContent=body;const b=d.querySelectorAll('button');b[1].textContent=yes;
+ const close=()=>{d.remove();window.NCdlg=null};b[0].onclick=close;d.onclick=e=>{if(e.target===d)close()};b[1].onclick=()=>{close();fn()};
+ window.NCdlg=close;document.body.appendChild(d);b[0].focus()}
+$('rs-chat').onclick=()=>ncConfirm('Clear the chat?','Every message in 作業 will be deleted. Your pins, tasks and settings stay.','Clear chat',()=>{
+ Q.length=0;typing(null);$('chat').innerHTML='';store.set('chat','');if(window.NC&&NC.clearChat)NC.clearChat();sysLine('chat cleared')});
+$('rs-all').onclick=()=>ncConfirm('Reset all data?','This deletes your settings, tasks, pins, chat, birthdays and song progress, like a fresh install. It can\'t be undone unless you made a backup.','Reset everything',()=>{
+ try{if(running)stop();if(window.NC){NC.timer&&NC.timer({state:'off'});NC.cancel([1,2],true);NC.clearChat&&NC.clearChat()}}catch(e){}
+ try{Storage.prototype.setItem=function(){};Object.keys(localStorage).filter(k=>k.startsWith('nc25-')).forEach(k=>localStorage.removeItem(k))}catch(e){}
+ location.reload()});
+
 /* android app */
 const NCK=k=>NAME[k]||k;
 function ncWho(){const b=buddyK();return CALL.includes(b)?b:CALL.length?rnd(CALL):null}
@@ -1553,7 +1577,7 @@ function ncOngoing(){if(!window.NC||!NC.timer)return;const lab=mode==='focus'?'F
  if(st==='off'){ncOffT=setTimeout(()=>NC.timer({state:'off'}),1500);return}
  NC.timer({state:st,endAt,leftMs:Math.max(0,left*1000),label:lab})}
 window.NCaction=a=>{if(a==='pause'&&running)$('go').click();else if(a==='resume'&&!running)$('go').click();else if(a==='reset')$('reset').click()};
-window.NCback=()=>{if(document.body.classList.contains('drawer')){drawer(false);return true}const w=document.querySelector('.ch[data-v="work"]');const cur=document.querySelector('.ch[aria-current="true"]');if(w&&cur&&cur!==w){w.click();return true}return false};
+window.NCback=()=>{if(window.NCdlg){window.NCdlg();return true}if(document.body.classList.contains('drawer')){drawer(false);return true}const w=document.querySelector('.ch[data-v="work"]');const cur=document.querySelector('.ch[aria-current="true"]');if(w&&cur&&cur!==w){w.click();return true}return false};
 if(window.NC)document.querySelectorAll('.web-only').forEach(e=>e.hidden=true);else{const w=$('s-wnotif');w.checked=S.wnotif&&'Notification' in window&&Notification.permission==='granted';w.onchange=async e=>{if(!e.target.checked){S.wnotif=false;save();return}let p='denied';try{p=await Notification.requestPermission()}catch(x){}S.wnotif=p==='granted';e.target.checked=S.wnotif;save();if(!S.wnotif)sysLine('Notifications are blocked here. You can allow them in your browser settings.')}}
 if(window.NC){document.querySelectorAll('.app-only').forEach(e=>e.hidden=false);$('nc-ver').textContent='v'+NC.version;
  $('s-notif').value=S.notif;$('s-notif').onchange=e=>{S.notif=e.target.value;save();if(S.notif!=='off')NC.permit();if(running){ncDisarm();ncArm()}draw()};
