@@ -32,4 +32,17 @@ html = html.replace(/<link rel="preconnect"[^>]*>\n?/g, '')
 if (!html.includes('native.js')) throw new Error('font link not found');
 fs.writeFileSync('www/index.html', html);
 fs.cpSync('src/av', 'www/av', { recursive: true });
+fs.copyFileSync('src/icon.png', 'www/icon.png');
+
+// one self-contained HTML file for browsers (fonts load from Google Fonts when online)
+fs.mkdirSync('dist', { recursive: true });
+const uri = (f, t) => 'data:' + t + ';base64,' + fs.readFileSync(f).toString('base64');
+let single = fs.readFileSync('src/index.html', 'utf8')
+  .replace(/<img src="av\/'\+f\+'\.webp"/, () => '<img src="\'+AVD[f]+\'"')
+  .replace("icon:'icon.png'", () => "icon:'" + uri('src/icon.png', 'image/png') + "'");
+const avd = '{' + fs.readdirSync('src/av').map(f => JSON.stringify(f.replace('.webp', '')) + ':' + JSON.stringify(uri('src/av/' + f, 'image/webp'))).join(',') + '}';
+single = single.replace('<script>\n{', () => '<script>\nconst AVD=' + avd + ';\n{');
+if (!single.includes("'+AVD[f]+'") || !single.includes('const AVD=')) throw new Error('inlining failed');
+single = single.replace('<title>Nightcord Pomodoro</title>', '<title>Nightcord Pomodoro</title>\n<link rel="icon" href="' + uri('src/icon.png', 'image/png') + '">');
+fs.writeFileSync('dist/NightcordPomodoro.html', single);
 console.log('built www for v' + version, '-', fs.readdirSync('www/fonts/files').length, 'font files');

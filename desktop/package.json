@@ -1,0 +1,45 @@
+{
+  "name": "nightcord-pomodoro",
+  "productName": "Nightcord Pomodoro",
+  "version": "1.0.0",
+  "description": "A fan-made pomodoro timer with Nightcord at 25:00",
+  "author": "cabinetdesk",
+  "private": true,
+  "main": "main.js",
+  "build": {
+    "appId": "io.github.cabinetdesk.nightcord",
+    "productName": "Nightcord Pomodoro",
+    "files": [
+      "main.js",
+      "www/**/*"
+    ],
+    "directories": {
+      "output": "dist",
+      "buildResources": "build"
+    },
+    "win": {
+      "target": "nsis",
+      "icon": "build/icon.png",
+      "artifactName": "NightcordPomodoro-Setup-${version}.${ext}"
+    },
+    "nsis": {
+      "oneClick": true,
+      "perMachine": false,
+      "createDesktopShortcut": true,
+      "shortcutName": "Nightcord Pomodoro"
+    },
+    "publish": {
+      "provider": "github",
+      "owner": "cabinetdesk",
+      "repo": "nightcord-pomodoro",
+      "releaseType": "release"
+    }
+  },
+  "dependencies": {
+    "electron-updater": "^6.8.11"
+  },
+  "devDependencies": {
+    "electron": "^45.6.1",
+    "electron-builder": "^26.18.0"
+  }
+}

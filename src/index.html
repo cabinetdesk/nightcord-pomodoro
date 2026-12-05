@@ -274,6 +274,7 @@ form.add input{flex:1;height:46px;border-radius:10px;border:1px solid var(--line
      <div class="row"><label for="s-schedb">Buddy follows the schedule in "Just my buddy"</label><input class="sw" id="s-schedb" type="checkbox"></div>
      <div class="row app-only" hidden><label for="s-notif">Phone notifications</label><select id="s-notif"><option value="all">Timer and messages</option><option value="timer">Timer only</option><option value="off">Off</option></select></div>
      <div class="row app-only" hidden><label for="s-vib">Vibration</label><select id="s-vib"><option value="short">Short</option><option value="medium">Medium</option><option value="long">Long</option><option value="off">Off</option></select></div>
+     <div class="row web-only"><label for="s-wnotif">Notifications when a session ends</label><input class="sw" id="s-wnotif" type="checkbox"></div>
      <div class="row"><label for="s-auto">Auto-start next session</label><input class="sw" id="s-auto" type="checkbox"></div>
      <div class="row"><label for="s-sound">Chime</label><select id="s-sound"><option value="bell">Soft bell</option><option value="synth">Synth arpeggio</option><option value="off">Off</option></select></div>
      <div class="row"><label for="s-vol">Volume</label><input id="s-vol" type="range" min="0" max="1" step="0.05"></div>
@@ -341,7 +342,7 @@ const MICOFF='<svg width="16" height="18" viewBox="0 0 16 18" aria-hidden="true"
 const MIC='<svg width="14" height="18" viewBox="0 0 14 18" aria-hidden="true"><rect x="4" y="1" width="6" height="10" rx="3" fill="currentColor"/><path d="M1.5 8a5.5 5.5 0 0 0 11 0M7 13.5V17M4 17h6" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>';
 const CI='<svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true"><circle cx="11" cy="11" r="10" fill="currentColor"/><circle cx="11" cy="11" r="6" fill="var(--side)"/><circle cx="14" cy="8.5" r="5.5" fill="currentColor"/><circle cx="9.6" cy="11" r="1" fill="var(--side)"/><circle cx="12.4" cy="11" r="1" fill="var(--side)"/></svg>';
 document.querySelectorAll('.ci').forEach(e=>e.outerHTML=CI);
-const D={focus:25,short:5,long:15,every:4,auto:false,sound:'bell',vol:.6,acc:'kanade',solo:false,uname:'',ucol:'#6e6690',city:'dublin',wx:'auto',sfx:true,amb:'auto',focusMode:false,sched:false,schedBuddy:true,call:['kanade','mafuyu','ena','mizuki'],notif:'all',vib:'medium'};
+const D={focus:25,short:5,long:15,every:4,auto:false,sound:'bell',vol:.6,acc:'kanade',solo:false,uname:'',ucol:'#6e6690',city:'dublin',wx:'auto',sfx:true,amb:'auto',focusMode:false,sched:false,schedBuddy:true,call:['kanade','mafuyu','ena','mizuki'],notif:'all',vib:'medium',wnotif:false};
 const store={get(k,d){try{const v=localStorage.getItem('nc25-'+k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem('nc25-'+k,JSON.stringify(v))}catch(e){}}};
 const S=Object.assign({},D,store.get('set',{}));if(!Array.isArray(S.call)||!S.call.length)S.call=D.call.slice();
 const present=new Set();let CALL=[];const sync=()=>{CALL=S.call.filter(k=>present.has(k))};
@@ -1471,11 +1472,13 @@ function ncArm(){if(!window.NC||S.notif==='off')return;const k=ncWho(),f=mode===
  if(k){const p=lines(k,f?'done':'start');if(p.length)body=rnd(p)}
  NC.schedule(1,endAt,k?NCK(k)+(f?' · focus done':' · break over'):(f?'Focus done':'Break over'),body,S.vib!=='off')}
 function ncDisarm(){if(window.NC)NC.cancel([1,2],!document.hidden)}
-function ncBuzz(){if(window.NC&&S.vib!=='off'&&!document.hidden)NC.vibrate({short:250,medium:500,long:900}[S.vib]||500)}
+function ncWeb(){if(window.NC||!S.wnotif||!('Notification' in window)||Notification.permission!=='granted')return;if(!document.hidden&&document.hasFocus())return;const k=ncWho(),f=mode==='focus';let body=f?'Focus is done. Time for a break.':'Break is over. Ready for the next one?';if(k){const p=lines(k,f?'done':'start');if(p.length)body=rnd(p)}try{const n=new Notification(k?NCK(k)+(f?' · focus done':' · break over'):(f?'Focus done':'Break over'),{body,tag:'nc-timer',icon:'icon.png'});n.onclick=()=>{window.focus();n.close()}}catch(e){}}
+function ncBuzz(){ncWeb();if(window.NC&&S.vib!=='off'&&!document.hidden)NC.vibrate({short:250,medium:500,long:900}[S.vib]||500)}
 window.NCstate=on=>{if(!window.NC)return;if(on){NC.cancel([2],false);return}
  if(S.notif!=='all'||!running||mode!=='focus'||!CALL.length)return;const l=endAt-Date.now();if(l<12*60e3||Math.random()<.4)return;
  const k=rnd(CALL),p=lines(k,'focus');if(!p.length)return;NC.schedule(2,Date.now()+5*60e3+Math.random()*(l-8*60e3),NCK(k),rnd(p),S.vib!=='off')};
 window.NCback=()=>{const w=document.querySelector('.ch[data-v="work"]');const cur=document.querySelector('.ch[aria-current="true"]');if(w&&cur&&cur!==w){w.click();return true}return false};
+if(window.NC)document.querySelectorAll('.web-only').forEach(e=>e.hidden=true);else{const w=$('s-wnotif');w.checked=S.wnotif&&'Notification' in window&&Notification.permission==='granted';w.onchange=async e=>{if(!e.target.checked){S.wnotif=false;save();return}let p='denied';try{p=await Notification.requestPermission()}catch(x){}S.wnotif=p==='granted';e.target.checked=S.wnotif;save();if(!S.wnotif)sysLine('Notifications are blocked here. You can allow them in your browser settings.')}}
 if(window.NC){document.querySelectorAll('.app-only').forEach(e=>e.hidden=false);$('nc-ver').textContent='v'+NC.version;
  $('s-notif').value=S.notif;$('s-notif').onchange=e=>{S.notif=e.target.value;save();if(S.notif!=='off')NC.permit();if(running){ncDisarm();ncArm()}};
  $('s-vib').value=S.vib;$('s-vib').onchange=e=>{S.vib=e.target.value;save();ncBuzz()};
