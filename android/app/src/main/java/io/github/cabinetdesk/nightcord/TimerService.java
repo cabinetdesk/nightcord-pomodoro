@@ -33,6 +33,9 @@ public class TimerService extends Service {
     private static String label = "";
     private static String shortLabel = "";
     private static boolean deaf = false;
+    // the work buddy: their avatar is the notification picture and their colour its accent
+    private static String buddyAv = "";
+    private static int buddyCol = 0xFF8888CC;
     private android.content.BroadcastReceiver screenOn;
     private static Context appCtx;
     // on Android 16+ the time is the notification's title, so it's refreshed every second
@@ -62,7 +65,13 @@ public class TimerService extends Service {
         if (Build.VERSION.SDK_INT >= 36 && run && alive) ticker.post(tick);
     }
 
-    static void update(Context c, boolean isRunning, long end, long left, String lab, String shortLab, boolean isDeaf, long buzzMs) {
+    static void update(Context c, boolean isRunning, long end, long left, String lab, String shortLab, boolean isDeaf, long buzzMs, String av, String col) {
+        buddyAv = av == null ? "" : av;
+        try {
+            buddyCol = android.graphics.Color.parseColor(col);
+        } catch (Exception e) {
+            buddyCol = 0xFF8888CC;
+        }
         if (isRunning && buzzMs > 0 && end > System.currentTimeMillis()) BuzzReceiver.schedule(c, end, buzzMs);
         else BuzzReceiver.cancel(c);
         deaf = isDeaf;
@@ -141,6 +150,7 @@ public class TimerService extends Service {
             .setSmallIcon(R.drawable.ic_stat_nc)
             .setColor(0xFF544C70)
             .setContentTitle(label)
+            .setLargeIcon(NcNativePlugin.avatar(c, buddyAv))
             .setCustomContentView(v)
             .setStyle(new NotificationCompat.DecoratedCustomViewStyle())
             .setOngoing(true)
@@ -167,7 +177,7 @@ public class TimerService extends Service {
         PendingIntent deafen = PendingIntent.getService(c, 3, new Intent(c, TimerService.class).setAction("nc.deaf"), PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
         Notification.Builder b = new Notification.Builder(c, CHANNEL)
             .setSmallIcon(R.drawable.ic_stat_nc)
-            .setColor(0xFF8888CC)
+            .setColor(buddyCol)
             .setOngoing(true)
             .setOnlyAlertOnce(true)
             .setCategory(Notification.CATEGORY_STOPWATCH)
@@ -189,6 +199,8 @@ public class TimerService extends Service {
             .setShowWhen(false)
             // shown as the second line of the Now Bar on Samsung phones
             .setShortCriticalText(run ? shortLabel : "Paused · " + shortLabel);
+        android.graphics.Bitmap av = NcNativePlugin.avatar(c, buddyAv);
+        if (av != null) b.setLargeIcon(android.graphics.drawable.Icon.createWithBitmap(av));
         b.setRequestPromotedOngoing(true);
         return b.build();
     }

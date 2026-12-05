@@ -58,7 +58,7 @@ public class NcNativePlugin extends Plugin {
             // optLong copes with whole numbers too big for an int, which getDouble would miss
             long endAt = call.getData().optLong("endAt", 0);
             long leftMs = call.getData().optLong("leftMs", 0);
-            TimerService.update(ctx, "run".equals(state), endAt, leftMs, call.getString("label", ""), call.getString("short", ""), Boolean.TRUE.equals(call.getBoolean("deaf", false)), call.getData().optLong("buzz", 0));
+            TimerService.update(ctx, "run".equals(state), endAt, leftMs, call.getString("label", ""), call.getString("short", ""), Boolean.TRUE.equals(call.getBoolean("deaf", false)), call.getData().optLong("buzz", 0), call.getString("avatar", ""), call.getString("color", "#8888cc"));
         }
         call.resolve();
     }
@@ -178,8 +178,8 @@ public class NcNativePlugin extends Plugin {
         call.resolve();
     }
 
-    private static Bitmap avatar(Context ctx, String path) {
-        if (path == null) return null;
+    static Bitmap avatar(Context ctx, String path) {
+        if (path == null || path.isEmpty()) return null;
         if (avatars.containsKey(path)) return avatars.get(path);
         try (InputStream in = ctx.getAssets().open(path)) {
             Bitmap src = BitmapFactory.decodeStream(in);
