@@ -30,8 +30,8 @@ import java.io.InputStream;
 public class NcNativePlugin extends Plugin {
 
     private static final int CHAT_ID = 1000;
-    // the conversation shown in the group chat notification: {name, text, avatar path, time}
-    private static final ArrayList<String[]> messages = new ArrayList<>();
+    // conversations shown in notifications ("group" for the server, "dm-<member>" for DMs): {name, text, avatar path, time}
+    private static final HashMap<String, ArrayList<String[]>> threads = new HashMap<>();
     private static final HashMap<String, Bitmap> avatars = new HashMap<>();
     private static NcNativePlugin instance;
 
@@ -80,13 +80,21 @@ public class NcNativePlugin extends Plugin {
         String name = call.getString("name", "");
         String text = call.getString("text", "");
         String avatarPath = call.getString("avatar", null);
+        String thread = call.getString("thread", "group");
+        boolean dm = thread.startsWith("dm-");
+        ArrayList<String[]> messages = threads.get(thread);
+        if (messages == null) {
+            messages = new ArrayList<>();
+            threads.put(thread, messages);
+        }
         messages.add(new String[] { name, text, avatarPath, String.valueOf(System.currentTimeMillis()) });
         while (messages.size() > 12) messages.remove(0);
+        int notifId = dm ? CHAT_ID + 100 + (thread.hashCode() & 0x3f) : CHAT_ID;
 
         Person me = new Person.Builder().setName(call.getString("me", "you")).setKey("you").build();
         NotificationCompat.MessagingStyle style = new NotificationCompat.MessagingStyle(me)
-            .setConversationTitle("25時、ナイトコードで。")
-            .setGroupConversation(true);
+            .setConversationTitle(dm ? null : "25時、ナイトコードで。")
+            .setGroupConversation(!dm);
         for (String[] m : messages) {
             Person.Builder pb = new Person.Builder().setName(m[0]).setKey(m[0]);
             Bitmap b = avatar(ctx, m[2]);
@@ -107,7 +115,7 @@ public class NcNativePlugin extends Plugin {
         if (av != null) b.setLargeIcon(av);
         try {
             if (NotificationManagerCompat.from(ctx).areNotificationsEnabled()) {
-                NotificationManagerCompat.from(ctx).notify(CHAT_ID, b.build());
+                NotificationManagerCompat.from(ctx).notify(notifId, b.build());
             }
         } catch (SecurityException e) {
             // notifications not allowed; nothing to do
@@ -164,7 +172,7 @@ public class NcNativePlugin extends Plugin {
 
     @PluginMethod
     public void clearChat(PluginCall call) {
-        messages.clear();
+        threads.clear();
         NotificationManagerCompat nm = NotificationManagerCompat.from(getContext());
         for (int i = 1000; i <= 1900; i++) nm.cancel(i);
         call.resolve();

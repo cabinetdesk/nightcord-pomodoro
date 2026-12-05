@@ -19,6 +19,25 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Zen Kaku Goth
 button,input,select{font:inherit;color:inherit}
 :focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 [hidden]{display:none!important}
+aside{grid-template-columns:72px minmax(0,1fr)!important}.rail{display:flex!important;flex-direction:column;align-items:center;gap:8px;padding:12px 0;background:#00000033;grid-row:1/3}
+.apanel,.dmpanel,.ubar{grid-column:2}.dmpanel{display:flex;flex-direction:column;overflow-y:auto;min-height:0}
+.rbtn{position:relative;width:48px;height:48px;border-radius:50%;border:0;padding:0;background:var(--card);color:var(--ink);display:grid;place-items:center;cursor:pointer;transition:border-radius .15s,background .15s}
+.rbtn img{width:100%;height:100%;border-radius:inherit;display:block}
+.rbtn:hover,.rbtn.on{border-radius:16px}.rbtn.on#r-dm{background:var(--acc);color:#1b1424}
+.rbtn::before{content:"";position:absolute;left:-12px;top:50%;width:4px;height:0;border-radius:0 4px 4px 0;background:var(--ink);transform:translateY(-50%);transition:height .15s}
+.rbtn:hover::before{height:20px}.rbtn.on::before{height:36px}
+.rsep{width:32px;height:2px;border-radius:1px;background:#ffffff1f}
+.rbadge{position:absolute;right:-4px;bottom:-4px;min-width:20px;height:20px;padding:0 5px;border-radius:10px;background:#f23f43;color:#fff;font-size:12px;font-weight:700;display:grid;place-items:center;border:3px solid var(--side);box-sizing:content-box}
+.dmi{display:flex;align-items:center;gap:12px;width:calc(100% - 16px);margin:1px 8px;padding:8px 10px;border:0;border-radius:8px;background:none;color:var(--mute);font:inherit;text-align:left;cursor:pointer;min-height:52px}
+.dmi:hover{background:#ffffff0d}.dmi[aria-current=true]{background:var(--act);color:var(--ink)}
+.dmi .av{width:38px;height:38px}.dmi .nm{flex:1;min-width:0;display:flex;flex-direction:column;line-height:1.3}.dmi .nm b{font-weight:500;color:var(--ink);font-size:15.5px}
+.dmi .nm small{font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.dmi.unr .nm small{color:var(--ink);font-weight:500}
+.dmi .cnt{min-width:20px;height:20px;padding:0 6px;border-radius:10px;background:#f23f43;color:#fff;font-size:12px;font-weight:700;display:grid;place-items:center}
+.dmh{padding:16px 16px 6px;font-size:12px;font-weight:700;color:var(--dim);letter-spacing:.04em}
+.dmstart{display:flex;flex-direction:column;gap:6px;padding:20px 8px 14px;border-bottom:1px solid var(--line);margin-bottom:8px}.dmstart .av{width:80px;height:80px}.dmstart h3{margin:6px 0 0;font-size:24px}.dmstart p{margin:0;color:var(--mute)}
+.chead .at{display:none;width:26px;height:26px}.chead.dmv .at{display:block}.chead.dmv .hash{display:none}.chead.dmv #mlbtn,.chead.dmv #pinbtn{display:none}
+#dmtimer{display:none;font:600 13px "Chakra Petch",sans-serif;background:var(--act);color:var(--ink);border-radius:999px;padding:3px 10px;margin-left:6px}.chead.dmv #dmtimer.on{display:inline-block}
+
 html.native body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}html.native input,html.native textarea{-webkit-user-select:text;user-select:text}
 @media (hover:none){.mrx,.mpin{display:none!important}}
 .mwrap{position:fixed;inset:0;z-index:88;background:#0000;transition:background .25s ease;display:flex;align-items:flex-end;justify-content:center}.mwrap.in{background:#0009}
@@ -50,7 +69,7 @@ select.fsd{display:none}
 .fsback{position:fixed;inset:0;z-index:96;background:#0007}
 @media(max-width:760px){.fspop{left:8px!important;right:8px;bottom:calc(8px + env(safe-area-inset-bottom));top:auto!important;width:auto!important;border-radius:16px}}
 .mlist{display:none;background:var(--side);border-left:1px solid #ffffff10;overflow-y:auto;min-height:0}
-.body.mlon{grid-template-columns:280px minmax(0,1fr) 250px}.body.mlon .mlist{display:block}
+.body.mlon{grid-template-columns:340px minmax(0,1fr) 250px}.body.mlon .mlist{display:block}
 .mlh{padding:18px 16px 4px;font-weight:700;font-size:15px;color:var(--mute)}
 .mlg{padding:14px 16px 4px;font-size:12px;font-weight:700;letter-spacing:.04em;color:var(--dim)}
 .mli{display:flex;align-items:center;gap:12px;padding:6px 10px;margin:0 6px;border-radius:8px;cursor:pointer;min-height:48px;width:calc(100% - 12px);border:0;background:none;color:inherit;text-align:left;font:inherit}
@@ -114,7 +133,7 @@ html.native body{padding:max(env(safe-area-inset-top),var(--safe-area-inset-top,
 .app{max-width:1240px;margin:0 auto;border-radius:14px;overflow:hidden;background:var(--main);box-shadow:0 30px 80px #0008;height:calc(100vh - 2*clamp(8px,2.5vw,28px));min-height:620px;display:flex;flex-direction:column}
 .tbar{height:40px;background:var(--side);display:flex;align-items:center;justify-content:flex-end;padding:0 16px;gap:8px;flex:none}
 .tbar i{width:14px;height:14px;border-radius:50%;display:block}
-.body{flex:1;display:grid;grid-template-columns:280px minmax(0,1fr);min-height:0}
+.body{flex:1;display:grid;grid-template-columns:340px minmax(0,1fr);min-height:0}
 aside{background:var(--side);display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto;overflow:hidden;border-right:1px solid #ffffff10}
 .apanel{display:flex;flex-direction:column;overflow-y:auto;min-height:0}
 .rail{display:none}
@@ -172,7 +191,8 @@ aside{background:var(--side);display:grid;grid-template-columns:minmax(0,1fr);gr
  <div class="tbar" aria-hidden="true"><i style="background:#3ed1ee"></i><i style="background:#f4cf45"></i><i style="background:#ef5199"></i></div>
  <div class="body">
   <aside id="drawer">
-   <div class="rail" aria-hidden="true"><span class="rsv"><img src="icon.png" alt="" width="48" height="48"></span></div>
+   <nav class="rail" aria-label="Servers"><button class="rbtn" id="r-dm" type="button" aria-label="Direct messages" title="Direct messages"><svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M4 5.5A2.5 2.5 0 0 1 6.5 3h11A2.5 2.5 0 0 1 20 5.5v8a2.5 2.5 0 0 1-2.5 2.5H11l-4.6 3.7c-.6.5-1.4 0-1.4-.7V16h0A2.5 2.5 0 0 1 4 13.5z"/><circle cx="9" cy="9.6" r="1.2" fill="var(--side)"/><circle cx="12" cy="9.6" r="1.2" fill="var(--side)"/><circle cx="15" cy="9.6" r="1.2" fill="var(--side)"/></svg><span class="rbadge" id="r-dmb" hidden></span></button><span class="rsep" aria-hidden="true"></span><button class="rbtn on" id="r-srv" type="button" aria-label="25時、ナイトコードで。" title="25時、ナイトコードで。"><img src="icon.png" alt="" width="48" height="48"></button></nav>
+   <div class="dmpanel" id="dmpanel" hidden><div class="server">Direct Messages</div><div id="dmlist" role="list"></div></div>
    <div class="apanel">
    <div class="server">25時、ナイトコードで。<svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M3 5l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></div>
    <button class="cat" type="button" aria-expanded="true" aria-controls="cat-text"><svg class="chev" width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 4.5l3 3 3-3" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>Text Channels</button>
@@ -259,9 +279,14 @@ form.send input::placeholder{color:var(--dim)}
 form.send .ic{display:flex;gap:12px;color:var(--mute);align-items:center}
 </style>
   <main>
-   <header class="chead"><button class="menubtn" id="menubtn" type="button" aria-label="Open channels and voice chat" aria-controls="drawer" aria-expanded="false"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button><span class="ci"></span><span id="vt">作業</span><span class="clock" id="clock"></span><button class="pinbtn" id="awake" type="button" aria-pressed="false" aria-label="Keep the screen on" title="Keep the screen on"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M8 20h8M12 16v4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><circle cx="12" cy="10" r="2.4" fill="currentColor"/></svg></button><button class="pinbtn" id="mlbtn" type="button" aria-label="Member list" aria-pressed="false" title="Member list"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.4" fill="currentColor"/><path d="M2.5 19c.6-3.6 3.3-5.6 6.5-5.6s5.9 2 6.5 5.6z" fill="currentColor"/><circle cx="17" cy="9" r="2.6" fill="currentColor" opacity=".7"/><path d="M16.3 13.6c2.9.1 4.7 2 5.2 5.4h-4.3c-.2-2.1-.5-3.9-.9-5.4z" fill="currentColor" opacity=".7"/></svg></button><button class="pinbtn" id="pinbtn" type="button" aria-label="Pinned messages" aria-expanded="false" aria-controls="pinpanel"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M16 3a1 1 0 0 1 .7 1.7L15.4 6l2.6 4.6 1.3-1.3a1 1 0 0 1 1.4 1.4l-3.3 3.3-1.3 4.7a1 1 0 0 1-1.7.4L11 15.7l-5.3 5.3a1 1 0 0 1-1.4-1.4L9.6 14.3 6.2 10.9a1 1 0 0 1 .4-1.7l4.7-1.3L14.6 4.6A1 1 0 0 1 16 3z"/></svg></button>
+   <header class="chead"><button class="menubtn" id="menubtn" type="button" aria-label="Open channels and voice chat" aria-controls="drawer" aria-expanded="false"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button><span class="ci"></span><span class="at" id="dmav"></span><span id="vt">作業</span><span id="dmtimer"></span><span class="clock" id="clock"></span><button class="pinbtn" id="awake" type="button" aria-pressed="false" aria-label="Keep the screen on" title="Keep the screen on"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M8 20h8M12 16v4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><circle cx="12" cy="10" r="2.4" fill="currentColor"/></svg></button><button class="pinbtn" id="mlbtn" type="button" aria-label="Member list" aria-pressed="false" title="Member list"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.4" fill="currentColor"/><path d="M2.5 19c.6-3.6 3.3-5.6 6.5-5.6s5.9 2 6.5 5.6z" fill="currentColor"/><circle cx="17" cy="9" r="2.6" fill="currentColor" opacity=".7"/><path d="M16.3 13.6c2.9.1 4.7 2 5.2 5.4h-4.3c-.2-2.1-.5-3.9-.9-5.4z" fill="currentColor" opacity=".7"/></svg></button><button class="pinbtn" id="pinbtn" type="button" aria-label="Pinned messages" aria-expanded="false" aria-controls="pinpanel"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M16 3a1 1 0 0 1 .7 1.7L15.4 6l2.6 4.6 1.3-1.3a1 1 0 0 1 1.4 1.4l-3.3 3.3-1.3 4.7a1 1 0 0 1-1.7.4L11 15.7l-5.3 5.3a1 1 0 0 1-1.4-1.4L9.6 14.3 6.2 10.9a1 1 0 0 1 .4-1.7l4.7-1.3L14.6 4.6A1 1 0 0 1 16 3z"/></svg></button>
    <div class="pinpanel" id="pinpanel" role="dialog" aria-label="Pinned messages" hidden><div class="pph"><b>ピン留めされたメッセージ</b><button type="button" id="pinclose" aria-label="Close pinned messages">✕</button></div><div id="pinlist"></div></div></header>
 
+   <section class="view" id="v-dm" aria-label="Direct message" hidden>
+    <div class="feed" id="dmfeed" aria-live="polite"></div>
+    <div class="typing" id="dmtyping" aria-hidden="true"><span class="td"><i></i><i></i><i></i></span><span><b></b> is typing...</span></div>
+    <form class="send" id="dmsend"><input id="dmsay" placeholder="Message" aria-label="Send a direct message" maxlength="200" autocomplete="off"></form>
+   </section>
    <section class="view" id="v-work" aria-label="Work channel">
     <div class="tc">
      <div class="ring">
@@ -423,17 +448,19 @@ form.add input{flex:1;height:46px;border-radius:10px;border:1px solid var(--line
 /* phone held sideways: edge to edge like the portrait layout */
 @media(min-width:761px) and (max-height:560px){
  .wrap{padding:0}.app{border-radius:0;height:100dvh;max-width:none;box-shadow:none}.tbar{display:none}
- .body{grid-template-columns:230px minmax(0,1fr)}
+ .body{grid-template-columns:300px minmax(0,1fr)}
 }
 /* member list floats over the chat when there isn't room for a third column */
 @media(min-width:761px) and (max-width:1100px){
- .body{position:relative}.body.mlon{grid-template-columns:280px minmax(0,1fr)}
+ .body{position:relative}.body.mlon{grid-template-columns:340px minmax(0,1fr)}
  .body.mlon .mlist{position:absolute;top:0;right:0;bottom:0;width:280px;z-index:30;box-shadow:-8px 0 30px #0007}
  #scrim2{position:absolute;inset:0;z-index:25;background:#000;opacity:0;pointer-events:none;transition:opacity .2s}.body.mlon #scrim2{display:block;opacity:.35;pointer-events:auto}
 }
-@media(min-width:761px) and (max-width:1100px) and (max-height:560px){.body.mlon{grid-template-columns:230px minmax(0,1fr)}}
+@media(min-width:761px) and (max-width:1100px) and (max-height:560px){.body.mlon{grid-template-columns:300px minmax(0,1fr)}}
 .server{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}.server svg{flex:none}
 .cm button{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+body.indm .mlist{display:none!important}body.indm .body.mlon{grid-template-columns:340px minmax(0,1fr)}
+@media(max-width:760px){body.indm .body.mlon{grid-template-columns:minmax(0,1fr)}}
 </style>
    <section class="view pane" id="v-tasks" hidden aria-label="Tasks">
     <h2>Tonight's tasks</h2>
@@ -1539,6 +1566,7 @@ const label={focus:'Focus',short:'Short break',long:'Long break'};
 const DRW={};const setIf=(k,v,f)=>{if(DRW[k]!==v){DRW[k]=v;f(v)}};
 function draw(){
  ncOngoing();
+ {const tp=document.getElementById('dmtimer');if(tp){tp.classList.toggle('on',running||left<total);tp.textContent=(running?'':'⏸ ')+fmt(left)}}
  if(document.hidden&&running)return; // nothing on screen to update; saves battery in the background
  const tx=fmt(left);setIf('t',tx,v=>$('time').textContent=v);
  setIf('p',Math.round(C*(1-left/total)*10)/10,v=>prg.style.strokeDashoffset=v);
@@ -1850,6 +1878,55 @@ const USTAT={"exam": {"re": "exam|final|test|midterm|quiz", "kanade": "{u}... go
  if(!v||!youIn||!CALL.length||Math.random()<.25)return;const low=v.toLowerCase(),cat=Object.values(USTAT).find(c=>new RegExp(c.re).test(low));const k=rnd(CALL);
  t=setTimeout(()=>{if(inC(k))enqueue([[k,cat[k].replace('{u}... ',S.uname?S.uname+'... ':'')]])},5000+Math.random()*12000)}}
 
+/* direct messages: a separate place from the server, like Discord */
+const DMO={"kanade": ["...hey. i couldnt sleep, so i thought id message you", "i finished a new demo... ill send it in the server later. i wanted you to know first", "mafuyu made too much curry again. if you were here id share", "thank you for staying in the call today. it helps more than you think", "i went outside today. the sun was really bright... i went back in", "just checking in. dont overwork yourself, okay", "i heard a melody in my head and lost it... thats the worst feeling", "grandma called again. she says i should make more friends. i told her about you", "its 25:00 somewhere... i hope youre resting if its late for you", "...sorry if this is random. i just wanted to talk to someone"], "mafuyu": ["eat something. its late.", "kanade fell asleep at her desk again. i put a blanket on her.", "you worked hard today.", "i wrote a lyric today. it was about staying up with people. ...thats all.", "my mother called. ...its fine. i just wanted to tell someone.", "drink water.", "archery practice ran long. my arms hurt.", "the sky was nice today. i took a picture.", "dont stay up too late. i mean it.", "...thank you for being in the call."], "ena": ["okay i need to vent! my teacher said my perspective was off AGAIN!", "i drew something in class and it actually looks good! dont tell mizuki, shell get weird about it!", "i got cheesecake! the good kind! im so happy!", "mizuki keeps sending me cat videos while im trying to draw!", "dont tell the others but i think todays illustration came out really good!", "akito ate my pancakes. i am going to lose it!", "ugh, 東美 practice is so hard... but im not giving up!", "you better be studying right now! ...okay, take breaks too!", "i saw the cutest cafe today! we should all go sometime!", "im so tired! but i want to finish this before i sleep!"], "mizuki": ["psst~ ♪ just saying hi", "i made a new dress~ too lazy to send pics right now but trust me, its cute ♪", "enanan just yelled at her sketch again~ i heard it through the call ♪", "this anime episode just broke my heart... im not okay~", "skipped first period~ dont tell anyone ♪", "my sister sent me fabric from paris~ im so happy ♪", "...hey. thanks for always being around. i mean it", "i found a cute shop in shibuya~ ill take you there sometime ♪", "rendering the MV... it says 2 hours left~ so i came to bother you ♪", "k fell asleep mid-sentence in the call~ so cute ♪"]},DMR=[["night", "good ?night|\\bgn\\b|going to (sleep|bed)|sleep now|heading to bed", {"kanade": "goodnight... sleep well", "mafuyu": "goodnight.", "ena": "night! dont stay up on your phone!", "mizuki": "nighty night~ ♪"}], ["sad", "\\bsad\\b|stress|anxious|upset|\\bcry|bad day|tough|hard day|lonely|depress|overwhelm", {"kanade": "...im sorry. if you want, ill stay in the call with you", "mafuyu": "...im here.", "ena": "hey. whatever it is, you dont have to handle it alone!", "mizuki": "...hey. you can tell me anything, okay. no teasing this time"}], ["tired", "tired|sleepy|exhausted|cant sleep|insomnia", {"kanade": "please rest... the work will still be there", "mafuyu": "sleep. ill still be here tomorrow.", "ena": "go to bed! ...after you finish, okay!", "mizuki": "sleep~ i command you ♪"}], ["love", "\\blove\\b|miss you|like you|\\bcute\\b|best", {"kanade": "...thank you. i feel the same", "mafuyu": "...okay. me too.", "ena": "you cant just say that! ...me too!", "mizuki": "aww~ stop, youll make me blush ♪"}], ["thanks", "thank|thx|\\bty\\b|appreciate", {"kanade": "...you dont have to thank me", "mafuyu": "its fine.", "ena": "of course! thats what friends are for!", "mizuki": "anytime~ ♪"}], ["food", "\\beat|\\bate\\b|food|hungry|dinner|lunch|breakfast|snack|cake|pancake|noodle", {"kanade": "...that sounds good. i had cup noodles", "mafuyu": "good. eat properly.", "ena": "now i want cheesecake!", "mizuki": "food talk~ now im hungry ♪"}], ["study", "study|exam|test|homework|essay|class|school|assignment", {"kanade": "youre working hard... i believe in you", "mafuyu": "youll be fine. focus.", "ena": "you got this! dont give up!", "mizuki": "ugh school~ youre braver than me ♪"}], ["music", "song|music|melody|listen|playlist|spotify", {"kanade": "...i want to hear it sometime", "mafuyu": "kanades songs are better.", "ena": "music while drawing is the best!", "mizuki": "add it to the MV playlist~ ♪"}], ["art", "draw|\\bart\\b|sketch|paint|illustrat", {"kanade": "ena would love that", "mafuyu": "show ena. shell be loud about it.", "ena": "art talk! finally someone gets it!", "mizuki": "artist mode~ ♪ enanan would be proud"}], ["funny", "\\blol|lmao|haha|😂|funny|\\bxd\\b", {"kanade": "...hehe", "mafuyu": "...funny.", "ena": "stop! im laughing!", "mizuki": "ahaha~ ♪"}], ["vent", "sorry|annoying|\\bugh\\b|that sucks|unfair|so mean|the worst", {"kanade": "...thats frustrating. thank you for telling me", "mafuyu": "thats annoying.", "ena": "right?! at least someone gets it!", "mizuki": "ugh, i know~ the worst"}], ["hi", "^(hi+|hey+|hello|yo|heya|hiya)\\b", {"kanade": "...hi. its nice to hear from you", "mafuyu": "hi.", "ena": "hey!", "mizuki": "hiii~ ♪"}]],DMG={"kanade": ["...i see", "mm. i understand", "thank you for telling me"], "mafuyu": ["i see.", "okay.", "mm."], "ena": ["wait really!", "okay okay!", "i get that!"], "mizuki": ["ooh~ ♪", "i see i see~", "ehehe~ ♪"]};
+let DMS=store.get('dms',{}),DMU=store.get('dmu',{}),curDM=null,dmBusy={},dmMode=false;
+P.forEach(m=>{if(!DMS[m.k])DMS[m.k]=[]});
+const saveDM=()=>{store.set('dms',DMS);store.set('dmu',DMU)};
+$('dmav').innerHTML='<svg viewBox="0 0 24 24" width="26" height="26"><circle cx="12" cy="12" r="3.6" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M15.6 12v1.5a2.5 2.5 0 0 0 5 0V12a8.6 8.6 0 1 0-3.4 6.8" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>';
+function dmTotal(){return P.reduce((a,m)=>a+(DMU[m.k]||0),0)}
+function paintDMBadge(){const n=dmTotal(),b=$('r-dmb');b.hidden=!n;b.textContent=n>9?'9+':n}
+function paintDMList(){const L=$('dmlist');const ks=P.map(m=>m.k).sort((a,b)=>((DMS[b].at(-1)||{}).ts||0)-((DMS[a].at(-1)||{}).ts||0));
+ L.innerHTML='<div class="dmh">DIRECT MESSAGES</div>'+ks.map(k=>{const last=DMS[k].at(-1),u=DMU[k]||0,o=present.has(k);
+  return '<button type="button" role="listitem" class="dmi'+(u?' unr':'')+'" data-k="'+k+'" aria-current="'+(curDM===k)+'"><span class="av">'+AV[k]+'<span class="dot'+(o?'':' offl')+'"></span></span><span class="nm"><b>'+NAME[k]+'</b><small>'+esc(last?(last.f==='you'?'You: ':'')+last.t:'Say hi to '+NAME[k])+'</small></span>'+(u?'<span class="cnt">'+u+'</span>':'')+'</button>'}).join('')}
+$('dmlist').addEventListener('click',e=>{const b=e.target.closest('.dmi');if(b)openDM(b.dataset.k)});
+function railMode(dm){dmMode=dm;$('r-dm').classList.toggle('on',dm);$('r-srv').classList.toggle('on',!dm);$('dmpanel').hidden=!dm;document.querySelector('.apanel').hidden=dm;if(dm)paintDMList()}
+$('r-dm').onclick=()=>railMode(true);
+$('r-srv').onclick=()=>{railMode(false);if(curDM)document.querySelector('.ch[data-v="work"]').click()};
+function dmMsgEl(k,m,prev){const you=m.f==='you',d=document.createElement('div');d.className='msg old';d.dataset.k=you?'you':k;
+ d.innerHTML='<div class="av">'+(you?AV.you.replace('#6e6690',S.ucol||'#6e6690'):AV[k])+'</div><div class="mb"><span class="who"></span><time></time><p></p></div>';
+ const w=d.querySelector('.who');w.textContent=you?(S.uname||'you'):NAME[k];if(you&&S.ucol&&S.ucol!=='#6e6690')w.style.color=S.ucol;if(!you)w.style.color=KM[k].c;
+ d.querySelector('time').textContent=tlabel(m.ts);mk(d.querySelector('p'),m.t);
+ if(prev&&prev.f===m.f&&m.ts-prev.ts<5*60e3)d.classList.add('cont');return d}
+function paintDM(){const f=$('dmfeed'),k=curDM;f.innerHTML='<div class="dmstart"><span class="av">'+AV[k]+'</span><h3>'+NAME[k]+'</h3><p>This is the beginning of your direct message history with <b>'+NAME[k]+'</b>.</p></div>';
+ DMS[k].forEach((m,i)=>f.appendChild(dmMsgEl(k,m,DMS[k][i-1])));f.scrollTop=f.scrollHeight}
+function openDM(k){curDM=k;DMU[k]=0;saveDM();paintDMBadge();paintDMList();
+ ['work','tasks','settings'].forEach(v=>$('v-'+v).hidden=true);$('v-dm').hidden=false;document.querySelectorAll('.ch').forEach(x=>x.setAttribute('aria-current','false'));
+ document.querySelector('.chead').classList.add('dmv');document.body.classList.add('indm');$('vt').textContent=NAME[k];$('dmav').innerHTML='<span class="av" style="width:26px;height:26px;display:block">'+AV[k]+'</span>';
+ $('dmsay').placeholder='Message @'+NAME[k];paintDM();dmTyping(k,!!dmBusy[k]);if(isPhone())drawer(false);if(window.NC&&NC.clearChat)NC.clearChat()}
+function closeDM(){curDM=null;document.querySelector('.chead').classList.remove('dmv');document.body.classList.remove('indm');$('v-dm').hidden=true;paintDMList()}
+document.querySelectorAll('.ch').forEach(b=>b.addEventListener('click',()=>{if(curDM)closeDM()}));
+function dmTyping(k,on){const t=$('dmtyping');if(on&&curDM===k){t.querySelector('b').textContent=NAME[k];t.classList.add('on')}else if(!on||curDM!==k)t.classList.remove('on')}
+function dmAdd(k,f,t){const m={f,t,ts:Date.now()};DMS[k].push(m);if(DMS[k].length>150)DMS[k].splice(0,DMS[k].length-150);
+ const away=ncAway(),seen=curDM===k&&!away;if(f!=='you'&&!seen){DMU[k]=(DMU[k]||0)+1;
+  if(away&&window.NC&&NC.chat&&S.notif==='all')NC.chat({name:NAME[k],text:t,avatar:'public/av/'+NCAV[k]+'.webp',vib:S.vib!=='off',me:S.uname||'you',silent:!!S.deaf,thread:'dm-'+k});
+  if(!away&&f!=='you')snd('msg')}
+ if(f!=='you')markSeen(t);saveDM();paintDMBadge();if(dmMode)paintDMList();
+ if(curDM===k){const fd=$('dmfeed'),atB=nearBottom(fd);fd.appendChild(dmMsgEl(k,m,DMS[k][DMS[k].length-2]));if(atB||f==='you')fd.scrollTop=fd.scrollHeight}}
+function dmSay(k,lines,delay){dmBusy[k]=true;let t=delay||0;lines.forEach((ln,i)=>{setTimeout(()=>dmTyping(k,true),t);t+=900+ln.length*35+Math.random()*900;
+ setTimeout(()=>{dmTyping(k,false);dmAdd(k,'them',ln);if(i===lines.length-1)dmBusy[k]=false},t);t+=300})}
+function dmReplyTo(k,v){const low=v.toLowerCase(),c=DMR.find(r=>new RegExp(r[1]).test(low));const line=c?c[2][k]:rnd(DMG[k]);dmSay(k,[line],1200+Math.random()*2500)}
+let dmT={};
+$('dmsend').onsubmit=e=>{e.preventDefault();const k=curDM,v=$('dmsay').value.trim();if(!k||!v)return;$('dmsay').value='';dmAdd(k,'you',v);tap&&tap();
+ clearTimeout(dmT[k]);dmT[k]=setTimeout(()=>{if(AW[k]==='sleep'){return}dmReplyTo(k,v)},2500)};
+// members message you now and then (about once an hour at most while the app is open)
+const dmEligible=k=>S.call.includes(k)&&AW[k]!=='sleep';
+setInterval(()=>{const last=store.get('dmLast',0);if(Date.now()-last<50*60e3||Math.random()>.035)return;
+ const c=P.map(m=>m.k).filter(k=>dmEligible(k)&&!dmBusy[k]);if(!c.length)return;const k=rnd(c);store.set('dmLast',Date.now());
+ dmSay(k,[rnd(DMO[k])],500)},60e3);
+if(!store.get('dmLast',0))store.set('dmLast',Date.now()-35*60e3);
+paintDMBadge();
+
 /* first time: welcome */
 if(FIRST){greeted=true;const W=[["kanade", "oh... someone new. welcome{,u}. im K, i make the songs"], ["mafuyu", "nice to meet you. im yuki. lyrics."], ["ena", "welcome{u}! im enanan, i do the illustrations! finally someone normal in here!"], ["mizuki", "normal? enanan youre the one who yells at her sketches at 3am~"], ["ena", "i do NOT yell!"], ["mizuki", "hi hi{u}~ ♪ im amia! i make the videos. lets get along~"], ["kanade", "...we usually work at 25:00. stay as long as you like"]];
  const w=document.createElement('div');w.className='welcome';w.setAttribute('role','dialog');w.setAttribute('aria-modal','true');w.setAttribute('aria-labelledby','wh');
@@ -1917,7 +1994,7 @@ function ncOngoing(){if(!window.NC||!NC.timer)return;const lab=mode==='focus'?'F
  if(st==='off'){ncOffT=setTimeout(()=>NC.timer({state:'off'}),1500);return}
  NC.timer({state:st,endAt,leftMs:Math.max(0,left*1000),label:lab,deaf:!!S.deaf,buzz:S.buzz?({short:250,medium:500,long:900}[S.vib]||500):0,short:mode==='focus'?'Focus session · '+(done%S.every+1)+' of '+S.every:mode==='short'?'Short break':'Long break'})}
 window.NCaction=a=>{if(a==='pause'&&running)$('go').click();else if(a==='resume'&&!running)$('go').click();else if(a==='reset')$('reset').click();else if(a==='deaf')$('u-deaf').click()};
-window.NCback=()=>{if(window.fsClose){fsClose();return true}if(mmClose){mmClose();return true}if(window.NCdlg){window.NCdlg();return true}if(profClose){profClose();return true}if(rxPick){closeRx();return true}if(document.body.classList.contains('mdrawer')){mlist(false);return true}if(document.body.classList.contains('drawer')){drawer(false);return true}const w=document.querySelector('.ch[data-v="work"]');const cur=document.querySelector('.ch[aria-current="true"]');if(w&&cur&&cur!==w){w.click();return true}return false};
+window.NCback=()=>{if(window.fsClose){fsClose();return true}if(curDM&&!document.body.classList.contains('drawer')){drawer(true);return true}if(mmClose){mmClose();return true}if(window.NCdlg){window.NCdlg();return true}if(profClose){profClose();return true}if(rxPick){closeRx();return true}if(document.body.classList.contains('mdrawer')){mlist(false);return true}if(document.body.classList.contains('drawer')){drawer(false);return true}const w=document.querySelector('.ch[data-v="work"]');const cur=document.querySelector('.ch[aria-current="true"]');if(w&&cur&&cur!==w){w.click();return true}return false};
 if(window.NC)document.querySelectorAll('.web-only').forEach(e=>e.hidden=true);else{const w=$('s-wnotif');w.checked=S.wnotif&&'Notification' in window&&Notification.permission==='granted';w.onchange=async e=>{if(!e.target.checked){S.wnotif=false;save();return}let p='denied';try{p=await Notification.requestPermission()}catch(x){}S.wnotif=p==='granted';e.target.checked=S.wnotif;save();if(!S.wnotif)sysLine('Notifications are blocked here. You can allow them in your browser settings.')}}
 if(window.NC){document.querySelectorAll('.app-only').forEach(e=>e.hidden=false);$('nc-ver').textContent='v'+NC.version;
  $('s-notif').value=S.notif;$('s-notif').onchange=e=>{S.notif=e.target.value;save();if(S.notif!=='off')NC.permit();if(running){ncDisarm();ncArm()}draw()};
