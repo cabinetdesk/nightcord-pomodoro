@@ -18,23 +18,24 @@ jobs:
         if: env.HAS_KEY != 'true'
         run: echo "::warning::The NC_KEYSTORE secret isn't set yet, so no app was built. Add it under Settings > Secrets and variables > Actions, then run this again."
 
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
         if: env.HAS_KEY == 'true'
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v5
         if: env.HAS_KEY == 'true'
         with:
           node-version: 24
           cache: npm
 
-      - uses: actions/setup-java@v4
+      - uses: actions/setup-java@v5
         if: env.HAS_KEY == 'true'
         with:
           distribution: temurin
           java-version: 21
 
-      - uses: android-actions/setup-android@v3
+      - name: Accept the Android SDK licences
         if: env.HAS_KEY == 'true'
+        run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null || true
 
       - name: Build the web files
         if: env.HAS_KEY == 'true'
