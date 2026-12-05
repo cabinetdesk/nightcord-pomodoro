@@ -33,6 +33,7 @@ public class TimerService extends Service {
     private static String label = "";
     private static String shortLabel = "";
     private static boolean deaf = false;
+    private android.content.BroadcastReceiver screenOn;
     private static Context appCtx;
     // on Android 16+ the time is the notification's title, so it's refreshed every second
     private static final Handler ticker = new Handler(Looper.getMainLooper());
@@ -40,9 +41,16 @@ public class TimerService extends Service {
         @Override
         public void run() {
             if (!alive || !run || appCtx == null) return;
-            try {
-                NotificationManagerCompat.from(appCtx).notify(ID, build(appCtx));
-            } catch (SecurityException ignored) {
+            // only redraw the countdown while someone can see it; the screen-on receiver catches up
+            android.os.PowerManager pm = (android.os.PowerManager) appCtx.getSystemService(Context.POWER_SERVICE);
+            if (pm == null || pm.isInteractive()) {
+                try {
+                    NotificationManagerCompat.from(appCtx).notify(ID, build(appCtx));
+                } catch (SecurityException ignored) {
+                }
+            } else {
+                ticker.postDelayed(this, 5000);
+                return;
             }
             long ms = endAt - System.currentTimeMillis();
             ticker.postDelayed(this, ms > 0 ? (ms % 1000) + 20 : 1000);
@@ -196,6 +204,17 @@ public class TimerService extends Service {
         }
         alive = true;
         appCtx = getApplicationContext();
+        if (screenOn == null) {
+            screenOn = new android.content.BroadcastReceiver() {
+                @Override
+                public void onReceive(Context c, Intent i) {
+                    startTicking();
+                }
+            };
+            android.content.IntentFilter f = new android.content.IntentFilter(Intent.ACTION_SCREEN_ON);
+            f.addAction(Intent.ACTION_USER_PRESENT);
+            ContextCompat.registerReceiver(this, screenOn, f, ContextCompat.RECEIVER_NOT_EXPORTED);
+        }
         startTicking();
         return START_NOT_STICKY;
     }
@@ -209,6 +228,13 @@ public class TimerService extends Service {
     @Override
     public void onDestroy() {
         alive = false;
+        if (screenOn != null) {
+            try {
+                unregisterReceiver(screenOn);
+            } catch (Exception ignored) {
+            }
+            screenOn = null;
+        }
         ticker.removeCallbacks(tick);
         stopForeground(STOP_FOREGROUND_REMOVE);
         super.onDestroy();

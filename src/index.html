@@ -149,7 +149,8 @@ main{display:flex;flex-direction:column;min-height:0;background:var(--main)}
 .file .fn{flex:1;display:flex;flex-direction:column}.file b{font-weight:500;font-size:17px}.file small{color:var(--dim);font-size:13px}
 .typing{height:22px;margin:0 26px;font-size:13px;color:var(--mute);display:flex;align-items:center;gap:8px;visibility:hidden;flex:none}
 .typing.on{visibility:visible}.typing b{color:var(--ink);font-weight:500}
-.td{display:flex;gap:3px}.td i{width:5px;height:5px;border-radius:50%;background:var(--mute);animation:bl 1.2s infinite}
+.td{display:flex;gap:3px}.td i{width:5px;height:5px;border-radius:50%;background:var(--mute)}
+.typing.on .td i{animation:bl 1.2s infinite}
 .td i:nth-child(2){animation-delay:.2s}.td i:nth-child(3){animation-delay:.4s}
 @keyframes bl{0%,60%,100%{opacity:.25;transform:none}30%{opacity:1;transform:translateY(-2px)}}
 .pinbtn{border:0;background:none;color:var(--mute);width:40px;height:40px;border-radius:8px;display:grid;place-items:center;cursor:pointer;flex:none}.pinbtn:hover,.pinbtn[aria-expanded=true]{color:var(--ink);background:#ffffff12}
@@ -1327,9 +1328,10 @@ function startAmbEl(kind){const els=[new Audio(AMB[kind]),new Audio(AMB[kind])];
   const d=a.duration;if(d&&a.currentTime>d-XF){if(b.paused){b.currentTime=0;b.volume=0;b.play().catch(()=>{})}const k=Math.max(0,(d-a.currentTime)/XF);a.volume=v*k;b.volume=v*(1-k);
    if(a.ended||k<=0.02){a.pause();cur=1-cur;fadeIn=1;els[cur].volume=v}}else if(fadeIn>=1)a.volume=v},100);amb={els,t}}
 function updAmb(){if(!ac||ac.state!=='running')return;const w=curWx();let want=S.amb==='auto'?(w==='rain'?'rain':w==='windy'?'wind':null):S.amb==='off'?null:S.amb;
- if(want&&!AMB[want])want=null;if(want===ambKind){if(amb&&amb.g){const t=ac.currentTime;amb.g.gain.cancelScheduledValues(t);amb.g.gain.setTargetAtTime(ambVol(),t,.05)}return}
+ if(want&&!AMB[want]||S.deaf)want=null;if(want===ambKind){if(amb&&amb.g){const t=ac.currentTime;amb.g.gain.cancelScheduledValues(t);amb.g.gain.setTargetAtTime(ambVol(),t,.05)}return}
  stopAmb();if(!want)return;ambKind=want;startAmb(want)}
-document.addEventListener('visibilitychange',()=>{if(!document.hidden&&ac){ensureAudio();setTimeout(updAmb,300)}});
+document.addEventListener('visibilitychange',()=>{if(running){clearInterval(tick);tick=setInterval(step,document.hidden?1000:250)}});
+document.addEventListener('visibilitychange',()=>{if(!ac)return;if(document.hidden){if(!amb&&ac.state==='running')ac.suspend().catch(()=>{})}else{ensureAudio();setTimeout(updAmb,300);draw()}});
 
 /* rare moments */
 const RARE=[
@@ -1376,16 +1378,18 @@ const ANS={
 const prg=$('prg'),C=2*Math.PI*88;prg.style.strokeDasharray=C;
 const fmt=s=>{s=Math.max(0,Math.ceil(s));const h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=s%60;return (h?h+':'+String(m).padStart(2,'0'):String(m).padStart(2,'0'))+':'+String(x).padStart(2,'0')};
 const label={focus:'Focus',short:'Short break',long:'Long break'};
+const DRW={};const setIf=(k,v,f)=>{if(DRW[k]!==v){DRW[k]=v;f(v)}};
 function draw(){
  ncOngoing();
- $('time').textContent=fmt(left);
- prg.style.strokeDashoffset=C*(1-left/total);
+ if(document.hidden&&running)return; // nothing on screen to update; saves battery in the background
+ const tx=fmt(left);setIf('t',tx,v=>$('time').textContent=v);
+ setIf('p',Math.round(C*(1-left/total)*10)/10,v=>prg.style.strokeDashoffset=v);
  const cur=tasks.find(t=>t.cur&&!t.done);
- $('lab').innerHTML=mode==='focus'?(cur?'<b>'+esc(cur.t)+'</b> · ':'')+'Focus, session '+(done%S.every+1)+' of '+S.every:label[mode];
- $('dots').innerHTML=Array.from({length:S.every},(_,i)=>'<i class="'+(i<done%S.every||(mode==='long'&&done>0)?'on':'')+'"></i>').join('');
- $('go').textContent=running?'Pause':(left<total?'Resume':'Start');
- document.title=(running?fmt(left)+' · '+(mode==='focus'?'focus':'break')+' · ':left<total?'⏸ '+fmt(left)+' · ':'')+'Nightcord Pomodoro';
- document.querySelectorAll('.modes button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===mode));
+ setIf('l',mode==='focus'?(cur?'<b>'+esc(cur.t)+'</b> · ':'')+'Focus, session '+(done%S.every+1)+' of '+S.every:label[mode],v=>$('lab').innerHTML=v);
+ setIf('d',Array.from({length:S.every},(_,i)=>'<i class="'+(i<done%S.every||(mode==='long'&&done>0)?'on':'')+'"></i>').join(''),v=>$('dots').innerHTML=v);
+ setIf('g',running?'Pause':(left<total?'Resume':'Start'),v=>$('go').textContent=v);
+ setIf('ti',(running?tx+' · '+(mode==='focus'?'focus':'break')+' · ':left<total?'⏸ '+tx+' · ':'')+'Nightcord Pomodoro',v=>document.title=v);
+ setIf('m',mode,v=>document.querySelectorAll('.modes button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===v)));
 }
 function setMode(m,keepRun){mode=m;stop();left=total=S[m]*60;half=false;draw();if(keepRun)start()}
 function start(){if(running)return;if(mode==='focus'&&left>=total-1&&!thread('focus'))say('start');running=true;endAt=Date.now()+left*1000;tick=setInterval(step,250);ensureAudio();draw();talk(true);ncArm()}
@@ -1502,7 +1506,7 @@ $('tasks').onclick=e=>{const li=e.target.closest('li');if(!li)return;const i=+li
 function paintStats(){$('st-today').textContent=stats.n;$('st-min').textContent=stats.m}
 
 /* clock and start */
-function clock(){$('clock').textContent=hh(new Date())}
+function clock(){if(!document.hidden)$('clock').textContent=hh(new Date())}
 setInterval(clock,10000);clock();
 let hidAt=0;document.addEventListener('visibilitychange',()=>{if(running)step();if(document.hidden){hidAt=running&&mode==='focus'?Date.now():0}else{if(hidAt&&Date.now()-hidAt>10*60e3&&youIn&&CALL.length){const k=rnd(CALL);enqueue([[k,AFKL[k]]])}hidAt=0}});
 /* speaking glow */
@@ -1562,11 +1566,11 @@ document.querySelectorAll('.ch').forEach(b=>b.addEventListener('click',()=>{if(i
  bd.addEventListener('touchend',()=>{if(mode0!=='h'){mode0=null;return}mode0=null;const open=document.body.classList.contains('drawer'),v=Math.abs(dx)/(Date.now()-t0);
   $('scrim').style.opacity='';drawer(open?!(dx<-w*.3||v>.5):(dx>w*.3||v>.5))})}
 let uKey='';function paintU(){const k=(S.uname||'you')+'|'+(S.ucol||'')+'|'+youIn;if(k===uKey)return;uKey=k;$('u-nm').textContent=S.uname||'you';$('u-av').innerHTML=AV.you.replace('#6e6690',S.ucol||'#6e6690');$('u-st').textContent=youIn?'in voice':'online'}
-paintU();setInterval(paintU,1000);
+paintU();setInterval(()=>{if(!document.hidden)paintU()},2000);
 
 /* deafen and keep-awake */
 function paintDeaf(){const b=$('u-deaf');b.setAttribute('aria-pressed',!!S.deaf);b.setAttribute('aria-label',S.deaf?'Undeafen':'Deafen');b.title=S.deaf?'Undeafen':'Deafen'}
-$('u-deaf').onclick=()=>{S.deaf=!S.deaf;save();paintDeaf();ensureAudio();if(ac){OUT();if(amb&&amb.g)updAmb()}if(typeof ncOngoing==='function')ncOngoing()};paintDeaf();
+$('u-deaf').onclick=()=>{S.deaf=!S.deaf;save();paintDeaf();ensureAudio();if(ac){OUT();updAmb()}if(typeof ncOngoing==='function')ncOngoing()};paintDeaf();
 let wl=null;
 async function holdAwake(){if(window.NC&&NC.keepAwake){NC.keepAwake(!!S.awake);return}
  try{if(S.awake&&!document.hidden&&!wl&&'wakeLock' in navigator){wl=await navigator.wakeLock.request('screen');wl.addEventListener('release',()=>{wl=null})}else if(!S.awake&&wl){const w=wl;wl=null;await w.release()}}catch(e){}}
