@@ -815,7 +815,7 @@ function greet(){const d=NOW(),h=d.getHours(),key=(d.getMonth()+1)+'-'+d.getDate
  if(h>=6&&h<18)out.push([k,L.day[k]]);
  else if(h===1)out.push([k,solo?'its 25:00... just us tonight':'its 25:00 everyones here']);
  else if(h>=2&&h<6)out.push([k,'its late... im still here though']);
- else out.push([k,solo?'hi... its just us. ready when you are':'hi... join whenever youre ready']);
+ else out.push([k,solo?'hi... its just us. ready when you are':'...hi. youre here']);
  out.push(...wxLines(k));lastWx=Date.now();
  if(d.getDay()===6&&inC('mafuyu')&&!(h>=6&&h<18&&k==='mafuyu'))out.push(['mafuyu','i had cram school today... okay lets start']);
  enqueue(out)}
@@ -1026,14 +1026,14 @@ const TKW=[[/\b(portfolios?|sketchbooks?|sketch(es|ing)?|croquis)\b/,{kanade:'i 
  [/\b(homework|assignments?|hw)\b/,{kanade:'homework... one step at a time',mafuyu:'you can do it.',ena:'homework! lets get it done!',mizuki:'homework~ boo ♪'}]];
 function taskReact(v){if(!CALL.length||Math.random()>.7)return;const m=v.toLowerCase();for(const[re,r]of TKW)if(re.test(m)){const k=rnd(CALL);setTimeout(()=>enqueue([[k,r[k]]]),1500);return}}
 /* hang up / join */
-let youIn=!S.left;
+let youIn=false;
 const BYE={work:{kanade:'good work today... rest well',mafuyu:'good work. rest properly',ena:'good work! dont stay up too late!',mizuki:'you did great today~ ♪ byebye'},late:{kanade:'good night... sleep well',mafuyu:'good night.',ena:'night! actually go to sleep!',mizuki:'nighty night~ ♪'},early:{kanade:'see you later',mafuyu:'see you.',ena:'leaving already? ...fine, later!',mizuki:'bye bye~ ♪ come back soon'}};
 const WB={kanade:'...welcome back',mafuyu:'welcome back.',ena:'youre back!',mizuki:'welcome back~ ♪'};
 function paintHang(){ncWidget();const b=$('hang');b.classList.toggle('join',!youIn);b.querySelector('span').textContent=youIn?'Hang up':'Join call';b.setAttribute('aria-label',youIn?'Hang up and leave the call':'Join the call')}
 function sayers(){const a=[buddyK()].filter(Boolean),o=CALL.filter(x=>x!==a[0]);if(o.length&&Math.random()<.5)a.push(rnd(o));return a}
 function hangUp(){if(!youIn)return;S.left=true;save();if(running)$('go').click();ensureAudio();const h=NOW().getHours(),set=BYE[h>=23||h<5?'late':done>=2?'work':'early'];
  Q.length=0;enqueue([...sayers().map(k=>[k,set[k]]),['@do',()=>{youIn=false;S.left=true;save();typing(null);snd('leave');sysLine('you left the call');paintHang();setTimeout(wLeft,5000+Math.random()*5000)}]])}
-function joinCall(){if(youIn)return;youIn=true;S.left=false;save();ensureAudio();snd('join');sysLine('you joined the call');paintHang();enqueue(sayers().map(k=>[k,WB[k]]))}
+function joinCall(){if(youIn)return;youIn=true;S.left=false;save();ensureAudio();snd('join');sysLine('you joined the call');paintHang();if(!greeted){greeted=true;if(CALL.length)setTimeout(greet,900)}else enqueue(sayers().map(k=>[k,WB[k]]))}
 /* === presence, sounds, reactions, typos, song, ambient, rare === */
 function sysLine(t){const f=$('chat'),d=document.createElement('div');d.className='sysl';d.textContent=t;const atB=nearBottom(f);f.appendChild(d);stick(f,atB)}
 function arrive(k,manual,back){if(present.has(k))return;if(AW[k]){if(manual)sysLine(NAME[k]+' is '+WHERE[AW[k]]);return}present.add(k);sync();paintMem();snd('join');sysLine(NAME[k]+' joined the call');
@@ -1974,7 +1974,7 @@ $('bk-paste').onclick=()=>{const v=$('bk-text').value.trim();if(v)bkLoad(v)};
 /* keyboard shortcuts */
 document.addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||e.altKey||e.repeat)return;const t=e.target;if(t.closest&&t.closest('input,textarea,select,button,[contenteditable]'))return;if(e.key==='s'||e.key==='S'){$('skip').click()}});
 left=total=S.focus*60;schedTick(true);sync();paintMem();paintCM();paintTasks();paintStats();paintSong();draw();
-stagger();paintHang();setTimeout(wTick,2500);setInterval(wTick,20e3);
+S.call.forEach(k=>{if(!AW[k])present.add(k)});sync();paintMem();paintHang();setTimeout(wTick,2500);setInterval(wTick,20e3);
 document.querySelectorAll('.cat').forEach(b=>b.onclick=()=>{const on=b.getAttribute('aria-expanded')!=='true';b.setAttribute('aria-expanded',on);const t=$(b.getAttribute('aria-controls'));if(t)t.hidden=!on});
 /* phone layout: drawer like Discord on mobile */
 const isPhone=()=>matchMedia('(max-width:760px)').matches;
@@ -2180,6 +2180,7 @@ if(FIRST){greeted=true;const W=[["kanade", "oh... someone new. welcome{,u}. im K
  const fire=(id,v)=>{const el=$(id);el.value=v;el.dispatchEvent(new Event('input',{bubbles:true}));el.dispatchEvent(new Event('change',{bubbles:true}))};
  $('w-go').onclick=()=>{const nm=$('w-name').value.trim().slice(0,20);fire('s-uname',nm);fire('s-ucol',col);if($('w-bd').value)fire('s-ubd',$('w-bd').value);fire('s-city',$('w-city').value);save();
   w.remove();paintML();if(window.NC&&NC.permit)NC.permit();
+  greeted=true;if(!youIn){youIn=true;S.left=false;save();ensureAudio();snd('join');sysLine('you joined the call');paintHang()}
   const u=nm;const L=W.map(([k,t])=>[k,t.replace('{,u}',u?', '+u:'').replace('{u}',u?' '+u:'')]);
   // wait (up to 25s) for everyone who's coming to be in the call, then say hello
   const t0=Date.now(),go=()=>{const want=S.call.filter(k=>!AW[k]);if(want.some(k=>!present.has(k))&&Date.now()-t0<25e3){setTimeout(go,1000);return}
