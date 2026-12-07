@@ -1,4 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <color name="ic_launcher_background">#985099</color>
+    <!-- what shows behind the app, e.g. while the keyboard slides up -->
+    <color name="nc_window_bg">#1B1726</color>
 </resources>
