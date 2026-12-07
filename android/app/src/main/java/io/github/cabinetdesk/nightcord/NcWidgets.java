@@ -60,6 +60,9 @@ public class NcWidgets {
             for (int id : m.getAppWidgetIds(new ComponentName(c, WidgetCall.class))) m.updateAppWidget(id, call(c, s));
             for (int id : m.getAppWidgetIds(new ComponentName(c, WidgetChat.class))) m.updateAppWidget(id, chat(c, s));
             for (int id : m.getAppWidgetIds(new ComponentName(c, WidgetVoice.class))) m.updateAppWidget(id, voice(c, s));
+            int[] cl = m.getAppWidgetIds(new ComponentName(c, WidgetClock.class));
+            for (int id : cl) m.updateAppWidget(id, clock(c, s));
+            if (cl.length > 0) wakeClock(c, s);
         } catch (Exception ignored) {
         }
     }
@@ -225,6 +228,83 @@ public class NcWidgets {
         v.setOnClickPendingIntent(R.id.w_timer, open(c, null, 50));
         v.setOnClickPendingIntent(R.id.w_bottom, open(c, null, 56));
         return v;
+    }
+
+    // ---------- the 2x2 clock: your session, or how long until 25:00
+
+    private static final long H = 3600000L;
+
+    /** Next 1:00 (25:00) at or after now, and whether it is 25:00 right now (1:00 to 1:59). */
+    private static long next25(long now) {
+        java.util.Calendar k = java.util.Calendar.getInstance();
+        k.setTimeInMillis(now);
+        k.set(java.util.Calendar.HOUR_OF_DAY, 1);
+        k.set(java.util.Calendar.MINUTE, 0);
+        k.set(java.util.Calendar.SECOND, 0);
+        k.set(java.util.Calendar.MILLISECOND, 0);
+        if (k.getTimeInMillis() + H <= now) k.add(java.util.Calendar.DAY_OF_YEAR, 1);
+        return k.getTimeInMillis();
+    }
+
+    static RemoteViews clock(Context c, JSONObject s) {
+        RemoteViews v = new RemoteViews(c.getPackageName(), R.layout.nc_w_clock);
+        int accent = color(s.optString("accent"), 0xFFD88AB0);
+        long now = System.currentTimeMillis();
+        boolean run = s.optBoolean("run"), active = s.optBoolean("active");
+        long total = Math.max(1, s.optLong("totalMs", 25 * 60000L));
+        long left = run ? s.optLong("endAt") - now : s.optLong("leftMs", total);
+        if (run && left <= 0) { run = false; active = false; }
+        if (active) {
+            v.setImageViewBitmap(R.id.w_ring, ring(c, (float) left / total, accent));
+            String mode = s.optString("mode", "focus");
+            String lab = "focus".equals(mode) ? "focus" : "short".equals(mode) ? "short break" : "long break";
+            countdown(v, run, left);
+            v.setTextViewText(R.id.w_mode, run ? lab : "paused");
+        } else {
+            long t = next25(now);
+            if (now >= t) {
+                // it is 25:00
+                v.setImageViewBitmap(R.id.w_ring, ring(c, 1f, accent));
+                v.setViewVisibility(R.id.w_chrono, View.GONE);
+                v.setViewVisibility(R.id.w_time, View.VISIBLE);
+                v.setTextViewText(R.id.w_time, "25:00");
+                v.setTextViewText(R.id.w_mode, "its 25:00 ♪");
+            } else {
+                // the ring fills up from 2:00 towards 25:00
+                float frac = 1f - (float) (t - now) / (23 * H);
+                v.setImageViewBitmap(R.id.w_ring, ring(c, Math.max(0f, frac), accent));
+                countdown(v, true, t - now);
+                v.setTextViewText(R.id.w_mode, "until 25:00");
+            }
+        }
+        v.setOnClickPendingIntent(R.id.w_root, open(c, null, 80));
+        return v;
+    }
+
+    private static void countdown(RemoteViews v, boolean ticking, long left) {
+        if (ticking) {
+            v.setViewVisibility(R.id.w_chrono, View.VISIBLE);
+            v.setViewVisibility(R.id.w_time, View.GONE);
+            v.setChronometer(R.id.w_chrono, SystemClock.elapsedRealtime() + left, null, true);
+            v.setChronometerCountDown(R.id.w_chrono, true);
+        } else {
+            v.setViewVisibility(R.id.w_chrono, View.GONE);
+            v.setViewVisibility(R.id.w_time, View.VISIBLE);
+            v.setTextViewText(R.id.w_time, mmss(left));
+        }
+    }
+
+    /** Wake the clock at 25:00, at 26:00, and every half hour so its ring keeps moving. */
+    private static void wakeClock(Context c, JSONObject s) {
+        long now = System.currentTimeMillis(), t = next25(now);
+        long at = now >= t ? t + H : t;
+        at = Math.min(at, now + 30 * 60000L);
+        if (s.optBoolean("run")) at = Math.min(at, Math.max(now + 60000L, s.optLong("endAt") + 1000));
+        Intent i = new Intent(c, WidgetClock.class).setAction(AppWidgetManager.ACTION_APPWIDGET_UPDATE);
+        i.putExtra(AppWidgetManager.EXTRA_APPWIDGET_IDS, AppWidgetManager.getInstance(c).getAppWidgetIds(new ComponentName(c, WidgetClock.class)));
+        PendingIntent pi = PendingIntent.getBroadcast(c, 81, i, PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
+        android.app.AlarmManager am = (android.app.AlarmManager) c.getSystemService(Context.ALARM_SERVICE);
+        if (am != null) am.setWindow(android.app.AlarmManager.RTC, at, 60000L, pi);
     }
 
     // ---------- the 2x2 group chat widget

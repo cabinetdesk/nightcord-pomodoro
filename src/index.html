@@ -102,8 +102,8 @@ select.fsd{display:none}
 .rxpick{position:fixed;z-index:86;display:flex;gap:4px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:6px;box-shadow:0 10px 30px #000a;animation:pop .15s ease-out}
 .rxpick button{border:0;background:none;font-size:24px;width:46px;height:46px;border-radius:10px;cursor:pointer}.rxpick button:hover,.rxpick button:focus-visible{background:#ffffff14}
 .welcome{position:fixed;inset:0;z-index:95;background:radial-gradient(circle at 50% 0,#3a2f52,#141019 70%);display:grid;place-items:center;padding:20px;overflow-y:auto}
-.wcard{width:100%;max-width:420px;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:26px 22px;box-shadow:0 30px 80px #000b}
-.wcard img{width:72px;height:72px;border-radius:20px;display:block;margin:0 auto 12px}
+.wcard{--acc:#9a5aa6;width:100%;max-width:420px;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:26px 22px;box-shadow:0 30px 80px #000b}
+.wcard #w-go{color:#fff}.wcard img{width:72px;height:72px;border-radius:20px;display:block;margin:0 auto 12px}
 .wcard h2{text-align:center;margin:0 0 6px;font-size:22px}.wcard>p{text-align:center;color:var(--mute);margin:0 0 20px;line-height:1.5}
 .wf{display:flex;flex-direction:column;gap:6px;margin-bottom:14px}.wf label{font-size:14px;color:var(--mute)}
 .wf input,.wf select{background:var(--bg,#1b1726);border:1px solid var(--line);color:var(--ink);border-radius:10px;padding:10px 12px;font:inherit;font-size:16px}
@@ -1916,7 +1916,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('pinpanel').hidd
 document.addEventListener('click',e=>{if(!$('pinpanel').hidden&&!e.target.closest('#pinpanel,#pinbtn'))openPins(false)});
 $('chat').addEventListener('scroll',()=>{if(unseen&&nearBottom($('chat'))){unseen=0;paintJump()}},{passive:true});
 $('chat').addEventListener('click',e=>{const b=e.target.closest('.mpin');if(b){const m=b.closest('.msg');togglePin(m);if(!m.classList.contains('pinned')){m.classList.remove('tap');m.classList.add('just');b.blur();m.addEventListener('mouseleave',()=>m.classList.remove('just'),{once:true});setTimeout(()=>m.classList.remove('just'),4000)}return}const m=e.target.closest('.msg');if(m&&matchMedia('(hover:none)').matches){document.querySelectorAll('#chat .msg.tap').forEach(x=>x!==m&&x.classList.remove('tap'));m.classList.toggle('tap')}});
-restoreHist();$('chat').querySelectorAll('.newdiv').forEach(e=>e.remove());
+if(FIRST){$('chat').innerHTML='';if(window.NC&&NC.cancel)wUnsched()}else restoreHist();$('chat').querySelectorAll('.newdiv').forEach(e=>e.remove());
 new MutationObserver(ms=>{ms.forEach(r=>r.addedNodes.forEach(n=>{if(n.nodeType===1&&(n.classList.contains('msg')||n.classList.contains('sysl')))decorate(n)}));saveHist()}).observe($('chat'),{childList:true,subtree:true});
 /* backup */
 function bkData(){const o={};for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k.startsWith('nc25-'))o[k]=localStorage.getItem(k)}return JSON.stringify({app:'nightcord-pomodoro',v:1,at:Date.now(),data:o})}
@@ -2165,7 +2165,7 @@ function ncConfirm(title,body,yes,fn){const d=document.createElement('div');d.cl
 $('rs-chat').onclick=()=>ncConfirm('Clear the chat?','Every message in 作業 will be deleted. Your pins, tasks and settings stay.','Clear chat',()=>{
  Q.length=0;typing(null);$('chat').innerHTML='';store.set('chat','');if(window.NC&&NC.clearChat)NC.clearChat();sysLine('chat cleared')});
 $('rs-all').onclick=()=>ncConfirm('Reset all data?','This deletes your settings, tasks, pins, chat, birthdays and song progress, like a fresh install. It can\'t be undone unless you made a backup.','Reset everything',()=>{
- try{if(running)stop();if(window.NC){NC.timer&&NC.timer({state:'off'});NC.cancel([1,2],true);NC.clearChat&&NC.clearChat()}}catch(e){}
+ try{if(running)stop();if(window.NC){NC.timer&&NC.timer({state:'off'});NC.cancel([1,2],true);NC.clearChat&&NC.clearChat();wUnsched();NC.widget&&NC.widget({})}}catch(e){}
  try{Storage.prototype.setItem=function(){};Object.keys(localStorage).filter(k=>k.startsWith('nc25-')).forEach(k=>localStorage.removeItem(k))}catch(e){}
  location.reload()});
 

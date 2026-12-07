@@ -10,4 +10,6 @@
     <string name="nc_w_call_label">Nightcord · call</string>
     <string name="nc_w_chat_label">Nightcord · group chat</string>
     <string name="nc_w_voice_label">Nightcord · voice chat</string>
+    <string name="nc_w_clock_desc">Your session, or how long until 25:00</string>
+    <string name="nc_w_clock_label">Nightcord · 25:00</string>
 </resources>

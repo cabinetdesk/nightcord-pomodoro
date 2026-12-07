@@ -47,6 +47,12 @@
             <meta-data android:name="android.appwidget.provider" android:resource="@xml/nc_w_voice_info" />
         </receiver>
 
+        <receiver android:name=".WidgetClock" android:exported="true" android:label="@string/nc_w_clock_label">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/nc_w_clock_info" />
+        </receiver>
         <receiver android:name=".WidgetAction" android:exported="false" />
 
         <service
