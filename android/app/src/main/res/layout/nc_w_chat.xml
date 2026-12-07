@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/w_root"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@drawable/nc_w_bg"
+    android:orientation="vertical"
+    android:padding="14dp">
+
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="# 作業"
+        android:textColor="#C9BFD8"
+        android:textSize="12sp" />
+
+    <LinearLayout
+        android:id="@+id/w_c1"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
+        android:orientation="vertical">
+
+        <TextView
+            android:id="@+id/w_c1n"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="えななん"
+            android:textColor="#B48A62"
+            android:textSize="12sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:id="@+id/w_c1t"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:ellipsize="end"
+            android:maxLines="2"
+            android:text="the dawn colors are so pretty!"
+            android:textColor="#F4EEF8"
+            android:textSize="13sp" />
+    </LinearLayout>
+
+    <LinearLayout
+        android:id="@+id/w_c2"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
+        android:orientation="vertical">
+
+        <TextView
+            android:id="@+id/w_c2n"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="雪"
+            android:textColor="#8B8FD6"
+            android:textSize="12sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:id="@+id/w_c2t"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:ellipsize="end"
+            android:maxLines="2"
+            android:text="go to sleep, ena."
+            android:textColor="#F4EEF8"
+            android:textSize="13sp" />
+    </LinearLayout>
+</LinearLayout>

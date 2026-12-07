@@ -55,6 +55,8 @@ if (Capacitor.isNativePlatform()) {
     },
     // ongoing countdown notification: state is 'run', 'pause' or 'off'
     timer(o) { try { return NcNative.timer(o).catch(() => {}); } catch (e) {} },
+    widget(o) { try { return NcNative.widget({ s: JSON.stringify(o) }).catch(() => {}); } catch (e) {} },
+    async takeAction() { try { return (await NcNative.takeAction()).action || null; } catch (e) { return null; } },
     setDeaf(on) { try { return NcNative.setDeaf({ deaf: !!on }).catch(() => {}); } catch (e) {} },
     async getDeaf() { try { return !!(await NcNative.getDeaf()).deaf; } catch (e) { return null; } },
     chat(o) { try { return NcNative.chat(o).catch(() => {}); } catch (e) {} },

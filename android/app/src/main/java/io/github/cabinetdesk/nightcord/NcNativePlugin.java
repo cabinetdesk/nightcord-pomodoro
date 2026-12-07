@@ -45,6 +45,23 @@ public class NcNativePlugin extends Plugin {
         if (instance == this) instance = null;
     }
 
+    /** What a widget asked for before the page was ready to hear it (start, join). */
+    static volatile String pending = null;
+
+    @PluginMethod
+    public void widget(PluginCall call) {
+        NcWidgets.save(getContext(), call.getString("s", "{}"));
+        call.resolve();
+    }
+
+    @PluginMethod
+    public void takeAction(PluginCall call) {
+        com.getcapacitor.JSObject o = new com.getcapacitor.JSObject();
+        o.put("action", pending);
+        pending = null;
+        call.resolve(o);
+    }
+
     static boolean alive() {
         return instance != null;
     }

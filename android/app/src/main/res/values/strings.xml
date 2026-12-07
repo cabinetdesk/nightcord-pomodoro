@@ -4,4 +4,10 @@
     <string name="title_activity_main">Nightcord</string>
     <string name="package_name">io.github.cabinetdesk.nightcord</string>
     <string name="custom_url_scheme">io.github.cabinetdesk.nightcord</string>
+    <string name="nc_w_call_desc">Timer, buddy and who is in the call</string>
+    <string name="nc_w_chat_desc">The last two group chat messages</string>
+    <string name="nc_w_voice_desc">Who is in the voice chat</string>
+    <string name="nc_w_call_label">Nightcord · call</string>
+    <string name="nc_w_chat_label">Nightcord · group chat</string>
+    <string name="nc_w_voice_label">Nightcord · voice chat</string>
 </resources>

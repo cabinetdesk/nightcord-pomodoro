@@ -60,7 +60,19 @@ public class TimerService extends Service {
         }
     };
 
+    // the widgets' ring moves once a minute while a session runs (their clock counts down by itself)
+    private static final Runnable widgetTick = new Runnable() {
+        @Override
+        public void run() {
+            if (!alive || !run || appCtx == null) return;
+            NcWidgets.refresh(appCtx);
+            ticker.postDelayed(this, 60000);
+        }
+    };
+
     private static void startTicking() {
+        ticker.removeCallbacks(widgetTick);
+        if (run && alive) ticker.postDelayed(widgetTick, 60000);
         ticker.removeCallbacks(tick);
         if (Build.VERSION.SDK_INT >= 36 && run && alive) ticker.post(tick);
     }
@@ -237,6 +249,7 @@ public class TimerService extends Service {
     @Override
     public void onTaskRemoved(Intent rootIntent) {
         // the app was swiped away: end the call and remove the notification
+        NcWidgets.markIdle(this);
         stopSelf();
     }
 
@@ -251,6 +264,7 @@ public class TimerService extends Service {
             screenOn = null;
         }
         ticker.removeCallbacks(tick);
+        ticker.removeCallbacks(widgetTick);
         stopForeground(STOP_FOREGROUND_REMOVE);
         super.onDestroy();
     }

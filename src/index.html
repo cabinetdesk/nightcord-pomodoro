@@ -622,7 +622,7 @@ function post(k,name,col,txt,o){o=o||{};const f=$('chat');const d=document.creat
  d.innerHTML='<div class="av">'+(k==='you'?AV.you.replace('#6e6690',S.ucol||'#6e6690'):AV[k])+'</div><div class="mb"><span class="who"></span><time></time><p></p></div>';
  d.querySelector('.who').textContent=name;d.querySelector('.who').style.color=col||'';d.querySelector('time').textContent=o.ts?tlabel(o.ts):'今日 '+hh(new Date());mk(d.querySelector('p'),txt);
  const atB=nearBottom(f)||k==='you';groupMsg(f,d,k);f.appendChild(d);stick(f,atB);
- if(/\bmic\b/.test(txt))hotMic();if(k!=='you'){if(!o.quiet){snd('msg');ncChat(k,txt)}maybeReact(d,txt,k,.06);markSeen(String(txt))}return d}
+ if(/\bmic\b/.test(txt))hotMic();ncWidget();if(k!=='you'){if(!o.quiet){snd('msg');ncChat(k,txt)}maybeReact(d,txt,k,.06);markSeen(String(txt))}return d}
 const postM=(k,t)=>{const m=KM[k];post(k,m.a,'',t)};
 let Q=[],qt=null,pend=null;const lastT={};const used=new Set();
 const QUIETRE=/\bbusy\b/i;let talkOK=0;
@@ -988,7 +988,7 @@ function taskReact(v){if(!CALL.length||Math.random()>.7)return;const m=v.toLower
 let youIn=!S.left;
 const BYE={work:{kanade:'good work today... rest well',mafuyu:'good work. rest properly',ena:'good work! dont stay up too late!',mizuki:'you did great today~ ♪ byebye'},late:{kanade:'good night... sleep well',mafuyu:'good night.',ena:'night! actually go to sleep!',mizuki:'nighty night~ ♪'},early:{kanade:'see you later',mafuyu:'see you.',ena:'leaving already? ...fine, later!',mizuki:'bye bye~ ♪ come back soon'}};
 const WB={kanade:'...welcome back',mafuyu:'welcome back.',ena:'youre back!',mizuki:'welcome back~ ♪'};
-function paintHang(){const b=$('hang');b.classList.toggle('join',!youIn);b.querySelector('span').textContent=youIn?'Hang up':'Join call';b.setAttribute('aria-label',youIn?'Hang up and leave the call':'Join the call')}
+function paintHang(){ncWidget();const b=$('hang');b.classList.toggle('join',!youIn);b.querySelector('span').textContent=youIn?'Hang up':'Join call';b.setAttribute('aria-label',youIn?'Hang up and leave the call':'Join the call')}
 function sayers(){const a=[buddyK()].filter(Boolean),o=CALL.filter(x=>x!==a[0]);if(o.length&&Math.random()<.5)a.push(rnd(o));return a}
 function hangUp(){if(!youIn)return;S.left=true;save();if(running)$('go').click();ensureAudio();const h=NOW().getHours(),set=BYE[h>=23||h<5?'late':done>=2?'work':'early'];
  Q.length=0;enqueue([...sayers().map(k=>[k,set[k]]),['@do',()=>{youIn=false;S.left=true;save();typing(null);snd('leave');sysLine('you left the call');paintHang();setTimeout(wLeft,5000+Math.random()*5000)}]])}
@@ -1799,7 +1799,7 @@ document.querySelectorAll('.ch').forEach(b=>b.onclick=()=>{
 const NAME={kanade:'K',mafuyu:'雪',ena:'えななん',mizuki:'Amia',nc:'全員'};
 const SUB={kanade:'Kanade',mafuyu:'Mafuyu',ena:'Ena',mizuki:'Mizuki',nc:'everyone talks'};
 function row(m,on,coming){const n=m.k==='nc';return '<li role="radio" tabindex="0" data-k="'+m.k+'" class="'+(on?'':'off')+'" aria-checked="'+(on&&S.acc===m.k)+'"><span class="av">'+AV[m.k]+(on&&!n?'<span class="on"></span>':'')+'</span><span class="nm">'+NAME[m.k]+'<small>'+(on?SUB[m.k]:AW[m.k]&&S.call.includes(m.k)?WHERE[AW[m.k]]:coming?'joining...':'not in call')+'</small></span>'+(n?'':'<button class="callbtn" data-call="'+m.k+'" aria-label="'+(on?'Remove '+SUB[m.k]+' from the call':'Invite '+SUB[m.k]+' to the call')+'" title="'+(on?'Mute / remove from call':'Invite to call')+'">'+(on?MIC:MICOFF)+'</button>')+'</li>'}
-function paintMem(){
+function paintMem(){ncWidget();
  if(!inC(S.acc)&&S.acc!=='nc'&&CALL.length)S.acc=CALL[0];
  if(S.acc==='nc'&&CALL.length)S.acc=CALL[0]; // the old 全員 option is gone
  $('mem').innerHTML=P.filter(m=>inC(m.k)).map(m=>row(m,true)).join('');
@@ -2144,7 +2144,7 @@ if(FIRST){greeted=true;const W=[["kanade", "oh... someone new. welcome{,u}. im K
    setTimeout(()=>enqueue(L.filter(x=>present.has(x[0]))),2500)};setTimeout(go,1500)}}
 
 /* deafen and keep-awake */
-function paintDeaf(){const b=$('u-deaf');b.setAttribute('aria-pressed',!!S.deaf);b.setAttribute('aria-label',S.deaf?'Undeafen':'Deafen');b.title=S.deaf?'Undeafen':'Deafen'}
+function paintDeaf(){ncWidget();const b=$('u-deaf');b.setAttribute('aria-pressed',!!S.deaf);b.setAttribute('aria-label',S.deaf?'Undeafen':'Deafen');b.title=S.deaf?'Undeafen':'Deafen'}
 $('u-deaf').onclick=()=>{S.deaf=!S.deaf;save();paintDeaf();ensureAudio();if(ac){OUT();updAmb();(ac.state==='running'?Promise.resolve():ac.resume()).then(()=>{OUT();updAmb()}).catch(()=>{})}if(typeof ncOngoing==='function')ncOngoing();if(window.NC&&NC.setDeaf)NC.setDeaf(S.deaf)};paintDeaf();
 if(window.NC&&NC.getDeaf)NC.getDeaf().then(d=>{if(d!==null&&d!==!!S.deaf)$('u-deaf').click()});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&window.NC&&NC.getDeaf)NC.getDeaf().then(d=>{if(d!==null&&d!==!!S.deaf)$('u-deaf').click()})});
@@ -2184,13 +2184,24 @@ window.NCstate=on=>{ncBg=!on;if(on&&window.NC&&NC.clearChat)NC.clearChat();if(on
 var NCAV={kanade:'k',mafuyu:'yuki',ena:'ena',mizuki:'amia'};
 function ncChat(k,txt){if(!window.NC||!NC.chat||S.notif!=='all'||!ncAway()||!NCAV[k])return;NC.chat({name:NCK(k),text:String(txt),avatar:'public/av/'+NCAV[k]+'.webp',vib:S.vib!=='off',me:S.uname||'you',silent:!!S.deaf})}
 var ncKey='',ncOffT=null;
-function ncOngoing(){if(!window.NC||!NC.timer)return;const AVN={kanade:'k',mafuyu:'yuki',ena:'ena',mizuki:'amia'},bk=AVN[S.acc]&&inC(S.acc)?S.acc:CALL.find(k=>AVN[k]),wb=bk?' · with '+NAME[bk]:'';const lab=(mode==='focus'?'Focus time · session '+(done%S.every+1)+' of '+S.every:mode==='short'?'Short break':'Long break')+wb;
+function ncOngoing(){ncWidget();if(!window.NC||!NC.timer)return;const AVN={kanade:'k',mafuyu:'yuki',ena:'ena',mizuki:'amia'},bk=AVN[S.acc]&&inC(S.acc)?S.acc:CALL.find(k=>AVN[k]),wb=bk?' · with '+NAME[bk]:'';const lab=(mode==='focus'?'Focus time · session '+(done%S.every+1)+' of '+S.every:mode==='short'?'Short break':'Long break')+wb;
  const st=S.notif==='off'?'off':running?'run':(left>0.5&&left<total-0.5)?'pause':'off';
  const key=st==='run'?st+Math.round(endAt/1000)+lab+S.deaf+S.buzz+S.vib:st==='pause'?st+Math.round(left)+lab+S.deaf:'off';
  if(key===ncKey)return;ncKey=key;clearTimeout(ncOffT);
  if(st==='off'){ncOffT=setTimeout(()=>NC.timer({state:'off'}),1500);return}
  NC.timer({state:st,endAt,leftMs:Math.max(0,left*1000),label:lab,deaf:!!S.deaf,buzz:S.buzz?({short:250,medium:500,long:900}[S.vib]||500):0,short:(mode==='focus'?'Focus session · '+(done%S.every+1)+' of '+S.every:mode==='short'?'Short break':'Long break')+wb,avatar:bk?'public/av/'+AVN[bk]+'.webp':'',color:bk&&KM[bk]?KM[bk].c:'#8888cc'})}
-window.NCaction=a=>{if(a==='pause'&&running)$('go').click();else if(a==='resume'&&!running)$('go').click();else if(a==='reset')$('reset').click();else if(a==='deaf')$('u-deaf').click()};
+window.NCaction=a=>{if(a==='pause'&&running)$('go').click();else if((a==='resume'||a==='start')&&!running)$('go').click();else if(a==='reset')$('reset').click();else if(a==='skip')$('skip').click();else if(a==='join')joinCall();else if(a==='deaf')$('u-deaf').click()};
+/* home-screen widgets: the app sends what they show whenever it changes */
+let ncWKey='';function ncWidget(){if(!window.NC||!NC.widget||ncWidget.t)return;ncWidget.t=setTimeout(()=>{ncWidget.t=null;try{
+ const AVN={kanade:'k',mafuyu:'yuki',ena:'ena',mizuki:'amia'},av=k=>'public/av/'+AVN[k]+'.webp',acc=(getComputedStyle(document.documentElement).getPropertyValue('--acc')||'').trim();
+ const members=S.call.filter(k=>AVN[k]).map(k=>({name:KM[k].a,av:av(k),color:KM[k].c,st:present.has(k)?(BRB[k]&&BRB[k]>Date.now()?'away':'in'):(AW[k]?'away':'off')}));
+ const chat=[...$('chat').querySelectorAll('.msg')].slice(-2).map(m=>{const k=m.dataset.k,me=k==='you';return{name:me?(S.uname||'you'):(KM[k]?KM[k].a:k),color:me?'#E3D9EE':(KM[k]?KM[k].c:'#E3D9EE'),text:ptext(m)}});
+ const bk=AVN[S.acc]&&inC(S.acc)?S.acc:CALL.find(k=>AVN[k]);
+ const o={active:running||left<total-1,run:running,endAt:running?Math.round(endAt):0,leftMs:Math.round(left*1000),totalMs:Math.round(total*1000),mode,
+  label:mode==='focus'?'Focus session · '+(done%S.every+1)+' of '+S.every:mode==='short'?'Short break':'Long break',buddy:bk?{name:NAME[bk],av:av(bk),color:KM[bk].c}:null,deaf:!!S.deaf,inCall:youIn,members,chat,accent:/^#[0-9a-f]{6}$/i.test(acc)?acc:'#D88AB0'};
+ const k=JSON.stringify(o);if(k!==ncWKey){ncWKey=k;NC.widget(o)}}catch(e){}},700)}
+setInterval(ncWidget,20000);document.addEventListener('visibilitychange',ncWidget);setTimeout(ncWidget,3000);
+setTimeout(()=>{if(window.NC&&NC.takeAction)NC.takeAction().then(a=>{if(a)NCaction(a)})},2500);
 window.NCback=()=>{if(window.fsClose){fsClose();return true}if(curDM&&!document.body.classList.contains('drawer')){drawer(true);return true}if(mmClose){mmClose();return true}if(window.NCdlg){window.NCdlg();return true}if(profClose){profClose();return true}if(rxPick){closeRx();return true}if(document.body.classList.contains('mdrawer')){mlist(false);return true}if(document.body.classList.contains('drawer')){drawer(false);return true}const w=document.querySelector('.ch[data-v="work"]');const cur=document.querySelector('.ch[aria-current="true"]');if(w&&cur&&cur!==w){w.click();return true}return false};
 if(window.NC)document.querySelectorAll('.web-only').forEach(e=>e.hidden=true);else{const w=$('s-wnotif');w.checked=S.wnotif&&'Notification' in window&&Notification.permission==='granted';w.onchange=async e=>{if(!e.target.checked){S.wnotif=false;save();return}let p='denied';try{p=await Notification.requestPermission()}catch(x){}S.wnotif=p==='granted';e.target.checked=S.wnotif;save();if(!S.wnotif)sysLine('Notifications are blocked here. You can allow them in your browser settings.')}}
 if(window.NC){document.querySelectorAll('.app-only').forEach(e=>e.hidden=false);$('nc-ver').textContent='v'+NC.version;
