@@ -633,7 +633,29 @@ const MNAME={kanade:/\b(kanade|k)\b/,mafuyu:/\b(mafuyu|yuki)\b/,ena:/\b(ena|enan
 const TOPIC=[/\b(sun|sunny|sunlight|bright|curtains)\b/,/\brain(y|ing)?\b/,/\bsnow(ing|y)?\b/,/\b(cold|freezing)\b/,/\b(hot|heat)\b/,/\bwind(y)?\b/,/\bsky\b/,/\bthunder\b/,/\bfog(gy)?\b/];
 function absentRef(k,t){for(const m in MNAME){if(m===k)continue;if(MNAME[m].test(t)&&!(present.has(m)&&!(BRB[m]>Date.now())))return !ABSOK.test(t)}return false}
 function recentTexts(min){const out=[],lim=Date.now()-min*60e3,ms=$('chat').querySelectorAll('.msg');for(let i=ms.length-1;i>=0&&out.length<60;i--){const m=ms[i];if(+m.dataset.ts<lim)break;if(m.dataset.k!=='you')m.querySelectorAll('p').forEach(p=>out.push(p.textContent.toLowerCase()))}return out}
-function tidy(a){const line=x=>typeof x[0]==='string'&&KM[x[0]]&&typeof x[1]==='string',sp=new Set(a.filter(line).map(x=>x[0]));
+/* realism: say you're going, then actually go */
+var FORCE={};
+const GOING=[[/\b(im going to (sleep|bed)|going to sleep now|off to bed|goodnight everyone|good night everyone|night everyone|im sleeping now|going to bed now)\b/,'sleep',[360,480]],
+ [/\b(going to (shower|take a shower|take a bath)|shower time)\b/,'out',[20,35]],
+ [/\b(going to (eat|get dinner|make dinner|get lunch|grab food|grab something to eat))\b/,'out',[20,40]],
+ [/\b(going to the (store|convenience store|konbini)|heading out for a bit|going out for a bit)\b/,'out',[20,35]]];
+function goingCheck(k,t){if(!KM[k]||typeof t!=='string')return;const low=t.toLowerCase();if(Q.some(x=>x[0]===k||(x[0]==='@later'&&x[1]&&x[1].k===k)))return;
+ for(const [re,why,m] of GOING)if(re.test(low)){FORCE[k]={why,until:Date.now()+(m[0]+Math.random()*(m[1]-m[0]))*60e3};setTimeout(()=>schedTick(),2500);return}}
+/* realism: daylight, time of day, weekends */
+const RL=[[/\b(sun|sunny|sunlight|sunshine|bright out(side)?|so bright)\b/,()=>sunElev(new Date())>4],
+ [/\b(sunset|golden hour|sun is setting|sun went down|sun is going down)\b/,()=>{const e=sunElev(new Date());return e>-4&&e<12&&NOW().getHours()>=12}],
+ [/\b(sunrise|sun is coming up|sky is getting light|sky is turning blue|birds are starting)\b/,()=>{const e=sunElev(new Date());return e>-9&&e<10&&NOW().getHours()<12}],
+ [/\b(moon|stars)\b/,()=>sunElev(new Date())<-4],
+ [/\b(good morning|this morning|breakfast)\b/,()=>{const h=NOW().getHours();return h>=4&&h<12}],
+ [/\blunch\b/,()=>{const h=NOW().getHours();return h>=11&&h<16}],
+ [/\b(this afternoon|afternoon)\b/,()=>{const h=NOW().getHours();return h>=12&&h<18}],
+ [/\b(dinner|this evening)\b/,()=>{const h=NOW().getHours();return h>=16&&h<23}],
+ [/\b(tonight|good ?night)\b/,()=>{const h=NOW().getHours();return h>=17||h<5}],
+ [/\b(its (so )?late|so late|midnight|3am|2am)\b/,()=>{const h=NOW().getHours();return h>=22||h<6}],
+ [/\b(homeroom|first period|third period|afternoon classes|at school today|school today|cram school today)\b/,()=>{const w=NOW().getDay();return w>=1&&w<=5}]];
+function unreal(t){t=t.toLowerCase();return RL.some(([re,ok])=>re.test(t)&&!ok())}
+function tidy(a){if(a.some(x=>typeof x[0]==='string'&&KM[x[0]]&&typeof x[1]==='string'&&unreal(x[1]))){const ln=a.filter(x=>typeof x[0]==='string'&&KM[x[0]]);if(new Set(ln.map(x=>x[0])).size>1)return a.filter(x=>x[0]==='@do');a=a.filter(x=>!(typeof x[0]==='string'&&KM[x[0]]&&typeof x[1]==='string'&&unreal(x[1])));if(!a.length)return a}
+ const line=x=>typeof x[0]==='string'&&KM[x[0]]&&typeof x[1]==='string',sp=new Set(a.filter(line).map(x=>x[0]));
  if(a.some(x=>line(x)&&absentRef(x[0],x[1]))){if(sp.size>1)return a.filter(x=>x[0]==='@do');a=a.filter(x=>!(line(x)&&absentRef(x[0],x[1])))}
  if(sp.size===1){const rep=Date.now()<talkOK,seen=new Set(),said=new Set(recentTexts(180));recentTexts(20).forEach(r=>TOPIC.forEach((re,i)=>{if(re.test(r))seen.add(i)}));
   a=a.filter(x=>{if(!line(x))return true;const t=x[1].toLowerCase();if(said.has(t))return false;const tp=TOPIC.map((re,i)=>re.test(t)?i:-1).filter(i=>i>=0);if(!rep&&tp.some(i=>seen.has(i)))return false;tp.forEach(i=>seen.add(i));return true})}
@@ -644,7 +666,7 @@ const BRB={};
 function drain(){while(Q.length){const q0=Q[0][0];if(q0==='@do'){Q.shift()[1]();continue}if(q0==='@later'){const o=Q.shift()[1],ms=(o.min[0]+Math.random()*(o.min[1]-o.min[0]))*60e3;if(o.k){BRB[o.k]=Date.now()+ms;paintMem()}setTimeout(()=>{if(o.k){delete BRB[o.k];paintMem();if(!present.has(o.k))return}enqueue(o.rest.map(x=>x.slice()))},ms);continue}if(BRB[q0]&&BRB[q0]>Date.now()&&q0!=='@file'&&q0!=='@txt'){Q.shift();continue}if(q0==='@wait'){const w=Q.shift()[1];typing(null);qt=setTimeout(drain,w);return}if(q0!=='@file'&&q0!=='@txt'&&q0!=='nc'&&q0!=='@wait'&&!present.has(q0)){Q.shift();continue}break}if(!Q.length){qt=null;typing(null);return}const[k0,t0]=Q[0],sp=(k0==='@file'||k0==='@txt')?(t0&&t0.k||'kanade'):k0;
  if(!KM[sp]){Q.shift();qt=setTimeout(drain,0);return}
  {const q1=Q.find((x,i)=>i>0&&typeof x[0]==='string'&&x[0][0]!=='@'&&x[0]!==sp&&present.has(x[0]));typing(KM[sp].a,q1&&Math.random()<.6?KM[q1[0]].a:null)}const ms=k0==='@file'?1400:Math.min(2200,700+String(k0==='@txt'?t0.t:t0).length*28);if(present.has(sp))glow(sp,ms+600);
- qt=setTimeout(()=>{const[k,t]=Q.shift();typing(null);if(k==='@file')postFile(t);else if(k==='@txt')postM(t.k,t.t);else{const ty=Math.random()<(TYPO[k]||0)&&!/[*{]/.test(t)?typo(t):null;const an=ANS[t];if(an&&inC(an[0])&&an[0]!==k&&Math.random()<.85)Q.unshift(an);if(ty){postM(k,ty[0]);Q.unshift([k,ty[1]])}else postM(k,t)}qt=setTimeout(drain,450)},ms)}
+ qt=setTimeout(()=>{const[k,t]=Q.shift();typing(null);if(k==='@file')postFile(t);else if(k==='@txt')postM(t.k,t.t);else{const ty=Math.random()<(TYPO[k]||0)&&!/[*{]/.test(t)?typo(t):null;const an=ANS[t];if(an&&inC(an[0])&&an[0]!==k&&Math.random()<.85)Q.unshift(an);if(ty){postM(k,ty[0]);Q.unshift([k,ty[1]])}else postM(k,t);goingCheck(k,t)}qt=setTimeout(drain,450)},ms)}
 function buddyK(){return S.acc!=='nc'&&inC(S.acc)?S.acc:rnd(CALL)}
 function buddy(){return KM[buddyK()]}
 function say(kind,k){k=k||buddyK();let p=lines(k,kind);if(!p.length){const o=CALL.find(x=>lines(x,kind).length);if(!o)return;k=o;p=lines(k,kind)}enqueue([[k,rnd(p)]])}
@@ -857,7 +879,10 @@ function wxLines(k){const w=curWx(),h=NOW().getHours(),day=h>=6&&h<19;let pool=[
  const e=rnd(pool);return(Array.isArray(e)?e:[e]).map(t=>[k,t])}
 var LWX=store.get('lwx',null);
 function liveW(){return S.wx==='live'&&LWX&&LWX.city===S.city&&Date.now()-LWX.t<3*36e5?LWX.w:null}
-function curWx(){const w=liveW()||(S.wx&&S.wx!=='auto'&&S.wx!=='live'?S.wx:autoWx()),h=NOW().getHours();return w==='sunny'&&(h>=19||h<6)?'night':w}
+function sunElev(d){const ll=CITYLL[S.city]||CITYLL.daegu,lat=ll[0],lon=ll[1],rad=Math.PI/180,y0=Date.UTC(d.getUTCFullYear(),0,0),day=Math.floor((d.getTime()-y0)/864e5),hr=d.getUTCHours()+d.getUTCMinutes()/60,g=2*Math.PI/365*(day-1+(hr-12)/24);
+ const dec=0.006918-0.399912*Math.cos(g)+0.070257*Math.sin(g)-0.006758*Math.cos(2*g)+0.000907*Math.sin(2*g)-0.002697*Math.cos(3*g)+0.00148*Math.sin(3*g),eq=229.18*(0.000075+0.001868*Math.cos(g)-0.032077*Math.sin(g)-0.014615*Math.cos(2*g)-0.040849*Math.sin(2*g)),ha=((hr*60+eq+4*lon)/4-180)*rad,la=lat*rad;
+ return Math.asin(Math.sin(la)*Math.sin(dec)+Math.cos(la)*Math.cos(dec)*Math.cos(ha))/rad}
+function curWx(){const w=liveW()||(S.wx&&S.wx!=='auto'&&S.wx!=='live'?S.wx:autoWx());return (w==='sunny'||w==='hot')&&sunElev(new Date())<-1?'night':w}
 let lastWx=0;
 function sayWx(k){k=k||buddyK();lastWx=Date.now();enqueue(wxLines(k))}
 function paintWx(){const o=$('s-wx').options[0];o.textContent='Auto (today: '+autoWx()+')';const l=$('s-wx').querySelector('option[value=live]');l.textContent='Live weather for your city'+(liveW()?' (now: '+LWX.w+', '+LWX.temp+'°)':'');$('wxnote').hidden=S.wx!=='live';if($('s-wx')._fsPaint)$('s-wx')._fsPaint()}
@@ -1666,8 +1691,8 @@ function awayReason(k,d){const wd=d.getDay(),m=d.getHours()*60+d.getMinutes(),J=
 const busy=()=>running&&mode==='focus';
 function mention(k){const r=AW[k];if(!r||!MENT[k]||!MENT[k][r]||MD[k]===r)return;const o=CALL.filter(x=>MENT[k][r][x]);if(!o.length)return;MD[k]=r;const s=rnd(o);enqueue([[s,MENT[k][r][s]]])}
 function schedTick(init){const d=NOW();
- P.forEach(({k})=>{let r=S.sched?awayReason(k,d):null;if(!r&&S.sched&&typeof wOut==='function')r=wOut(k,Date.now());if(typeof meetNow==='function'&&meetNow(d))r=null;if(S.solo&&!S.schedBuddy&&S.call[0]===k)r=null;
-  if(r&&AW[k]!==r){if(present.has(k)){const said=!(LEAVE[k]&&LEAVE[k][r]);if(busy()&&!said)return;AW[k]=r;MD[k]=null;LT[k]=Date.now()-2400e3;
+ P.forEach(({k})=>{let r=S.sched?awayReason(k,d):null;if(!r&&S.sched&&typeof wOut==='function')r=wOut(k,Date.now());if(typeof meetNow==='function'&&meetNow(d))r=null;{const fz=FORCE[k];if(!r&&fz&&fz.until>Date.now())r=fz.why}if(S.solo&&!S.schedBuddy&&S.call[0]===k)r=null;
+  if(r&&AW[k]!==r){if(present.has(k)){const said=(FORCE[k]&&FORCE[k].until>Date.now())||!(LEAVE[k]&&LEAVE[k][r]);if(busy()&&!said)return;AW[k]=r;MD[k]=null;LT[k]=Date.now()-2400e3;
     enqueue([...(said?[]:[[k,LEAVE[k][r]]]),['@do',()=>{if(!present.has(k))return;present.delete(k);sync();paintMem();snd('leave');sysLine(NAME[k]+' left the call');if(CALL.length&&Math.random()<.6)setTimeout(()=>{if(!busy())mention(k)},8000+Math.random()*20000)}]])}
    else{AW[k]=r;MD[k]=null;LT[k]=Date.now()-2400e3;paintMem()}}
   else if(!r&&AW[k]){if(present.has(k)){delete AW[k];return}if(busy()&&!init)return;const was=AW[k];delete AW[k];
@@ -1718,7 +1743,7 @@ const SDONE={kanade:['the melody is done... ill send it to yuki','k sent over th
 const CELE={kanade:'we did it... thank you everyone',mafuyu:'...its done. that feels warm',ena:'finally! its done!',mizuki:'yay~ ♪ another one done'};
 const CELE1={kanade:'we did it... thank you for staying with me',mafuyu:'...its done. that feels warm',ena:'finally! its done!',mizuki:'yay~ ♪ we did it'};
 function paintSong(){$('song').innerHTML='<span class="sn">新曲 #'+song.n+'</span>'+STG.map(x=>'<span class="sp"><b>'+x.jp+'</b><span class="sbar" role="img" aria-label="'+x.en+' '+song.p[x.k]+' of '+N4+'"><i style="width:'+(song.p[x.k]/N4*100)+'%"></i></span></span>').join('')}
-function songTick(){const open=STG.map(x=>x.k).filter(k=>song.p[k]<N4);if(!open.length)return;const pr=open.filter(inC),k=rnd(pr.length&&Math.random()<.75?pr:open);song.p[k]++;const v=song.p[k];
+function songTick(){const open=STG.map(x=>x.k).filter(k=>song.p[k]<N4);if(!open.length)return;const pr=open.filter(k=>inC(k)&&!(BRB[k]>Date.now()));if(!pr.length)return;const k=rnd(pr);song.p[k]++;const v=song.p[k];
  if(v===N4/2&&inC(k))enqueue([[k,HALF[k]]]);
  if(v===N4){const f=FIN[k];if(inC(k)){const a=[[k,f[0]]];if(inC(f[1]))a.push([f[1],f[2]]);enqueue(a)}else if(CALL.length)enqueue([[buddyK(),SDONE[k][1]]])}
  if(STG.every(x=>song.p[x.k]>=N4)){const up=inC('mizuki')?'mizuki':inC('kanade')?'kanade':null;
