@@ -950,8 +950,8 @@ function wTick(){if(S.solo)return;const now=Date.now(),P=wPlans(),due=[];
  else{newDiv();due.forEach(([ts,k,t,pv])=>wpost(k,t,ts,false,pv))}}
 function wSched(){if(!window.NC||!NC.schedule||S.notif!=='all'||S.solo)return;const now=Date.now(),P=wPlans(),out=[];store.set('wplan',P);
  Object.values(P).forEach(p=>p.forEach(x=>{const t=wFind(x.id);if(!t||!t.l.every(l=>S.call.includes(l[0])))return;let c=0;for(let j=x.n;j<x.at.length;j++)if(x.at[j]>now&&x.at[j]<now+16*36e5&&(!t.b||c<2)){out.push([x.at[j],t.l[j][0],t.l[j][1]]);c++}}));
- out.sort((a,b)=>a[0]-b[0]).slice(0,30).forEach(([at,k,t],i)=>NC.schedule(3000+i,at,NCK(k),t,S.vib!=='off'&&!S.deaf));if(typeof memSched==='function')memSched()}
-function wUnsched(){if(window.NC&&NC.cancel)NC.cancel(Array.from({length:48},(_,i)=>3000+i),true)}
+ if(out.length)store.set('wsc',1);out.sort((a,b)=>a[0]-b[0]).slice(0,30).forEach(([at,k,t],i)=>NC.schedule(3000+i,at,NCK(k),t,S.vib!=='off'&&!S.deaf));if(typeof memSched==='function')memSched()}
+function wUnsched(){if(!window.NC||!NC.cancel||!store.get('wsc',0))return;store.set('wsc',0);NC.cancel(Array.from({length:48},(_,i)=>3000+i),true)}
 function wLeft(){if(youIn)return;const o=LEFTC.filter(c=>c.every(([k])=>present.has(k)));if(!o.length)return;const c=rnd(o,x=>x[0][1]);
  c.forEach(([k,t],i)=>setTimeout(()=>{if(youIn||!present.has(k))return;typing(KM[k].a);glow(k,1800);setTimeout(()=>{typing(null);wpost(k,proT(t),Date.now(),true)},1400)},i*4500))}
 const PRO={they:['they','them','they/them'],she:['she','her','she/her'],he:['he','him','he/him']};function proU(){return PRO[S.upro]||PRO.they}function proT(t){return t.replace(/\{they\}/g,proU()[0]).replace(/\{them\}/g,proU()[1])}
@@ -983,7 +983,7 @@ function memTick(){if(document.hidden||S.remember===false)return;const today=ymd
  MEM.forEach(m=>{if(m.day!==today)return;if(!m.dm&&Date.now()>=memMorning(m)){const k=memWho(m,memMorning(m));if(k)dmSay(k,[memLine(DAYL,k,m,'d')],800);m.dm=true;m.dmAt=Date.now();ch=true}
   else if(m.dm&&!m.eve&&mins>=19*60+30&&Date.now()-(m.dmAt||0)>2*36e5){const k=memWho(m,Date.now(),'e');if(k)dmSay(k,[memLine(EVEL,k,m,'e')],800);m.eve=true;ch=true}});
  if(ch){store.set('mem',MEM);paintMemList()}}
-function memSched(){if(!window.NC||!NC.schedule||S.remember===false||S.notif!=='all')return;const now=Date.now();let i=0;MEM.forEach(m=>{if(m.dm||i>=8)return;const at=memMorning(m);if(at<=now||at>now+16*36e5)return;const k=memWho(m,at);if(k)NC.schedule(3040+i++,at,NAME[k],memLine(DAYL,k,m,'d'),S.vib!=='off'&&!S.deaf)})}
+function memSched(){if(!window.NC||!NC.schedule||S.remember===false||S.notif!=='all')return;const now=Date.now();let i=0;MEM.forEach(m=>{if(m.dm||i>=8)return;const at=memMorning(m);if(at<=now||at>now+16*36e5)return;const k=memWho(m,at);if(k){store.set('wsc',1);NC.schedule(3040+i++,at,NAME[k],memLine(DAYL,k,m,'d'),S.vib!=='off'&&!S.deaf)}})}
 function paintMemList(){const el=$('memlist');if(!el)return;el.innerHTML='';const today=ymd(new Date()),L=MEM.filter(m=>m.day>=today);if(L.length){const h=document.createElement('p');h.className='mlh';h.textContent='Remembered';el.appendChild(h)}
  L.forEach(m=>{const r=document.createElement('div');r.className='mi';const t=document.createElement('span');t.textContent=m.ev+' · '+memWhen(m).replace(/^on /,'');const b=document.createElement('button');b.type='button';b.textContent='✕';b.setAttribute('aria-label','Forget '+m.ev+' '+memWhen(m));b.onclick=()=>{MEM=MEM.filter(x=>x!==m);store.set('mem',MEM);paintMemList()};r.append(t,b);el.appendChild(r)});el.hidden=!L.length}
 /* upload day: the release a little after the song is finished, kind comments a few hours later */

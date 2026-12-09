@@ -213,8 +213,18 @@ public class NcNativePlugin extends Plugin {
     @PluginMethod
     public void clearChat(PluginCall call) {
         threads.clear();
-        NotificationManagerCompat nm = NotificationManagerCompat.from(getContext());
-        for (int i = 1000; i <= 1900; i++) nm.cancel(i);
+        // only cancel the chat notifications that are actually showing: hundreds of cancel calls in a row
+        // trip Android's notification rate limit, which freezes live notifications (ours and other apps')
+        android.app.NotificationManager nm = (android.app.NotificationManager) getContext().getSystemService(Context.NOTIFICATION_SERVICE);
+        if (nm != null) {
+            try {
+                for (android.service.notification.StatusBarNotification sb : nm.getActiveNotifications()) {
+                    int id = sb.getId();
+                    if (id >= 1000 && id <= 1900) nm.cancel(id);
+                }
+            } catch (Exception ignored) {
+            }
+        }
         call.resolve();
     }
 

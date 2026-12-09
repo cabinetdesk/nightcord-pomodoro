@@ -40,6 +40,29 @@ public class TimerService extends Service {
     private static Context appCtx;
     // on Android 16+ the time is the notification's title, so it's refreshed every second
     private static final Handler ticker = new Handler(Looper.getMainLooper());
+    // never update the notification more than about once a second, so Android doesn't start dropping updates
+    private static long lastPost = 0;
+    private static boolean postPending = false;
+
+    private static void post(Context c) {
+        long now = android.os.SystemClock.uptimeMillis(), gap = now - lastPost;
+        if (gap < 800) {
+            if (!postPending) {
+                postPending = true;
+                ticker.postDelayed(() -> {
+                    postPending = false;
+                    post(c);
+                }, 800 - gap);
+            }
+            return;
+        }
+        lastPost = now;
+        try {
+            NotificationManagerCompat.from(c).notify(ID, build(c));
+        } catch (SecurityException ignored) {
+            // notifications not allowed
+        }
+    }
     private static final Runnable tick = new Runnable() {
         @Override
         public void run() {
@@ -47,10 +70,7 @@ public class TimerService extends Service {
             // only redraw the countdown while someone can see it; the screen-on receiver catches up
             android.os.PowerManager pm = (android.os.PowerManager) appCtx.getSystemService(Context.POWER_SERVICE);
             if (pm == null || pm.isInteractive()) {
-                try {
-                    NotificationManagerCompat.from(appCtx).notify(ID, build(appCtx));
-                } catch (SecurityException ignored) {
-                }
+                post(appCtx);
             } else {
                 ticker.postDelayed(this, 5000);
                 return;
@@ -95,11 +115,7 @@ public class TimerService extends Service {
         appCtx = c.getApplicationContext();
         channel(c);
         if (alive) {
-            try {
-                NotificationManagerCompat.from(c).notify(ID, build(c));
-            } catch (SecurityException e) {
-                // notifications not allowed
-            }
+            post(c.getApplicationContext());
             startTicking();
             return;
         }
