@@ -660,7 +660,8 @@ function tidy(a){if(a.some(x=>typeof x[0]==='string'&&KM[x[0]]&&typeof x[1]==='s
  if(sp.size===1){const rep=Date.now()<talkOK,seen=new Set(),said=new Set(recentTexts(180));recentTexts(20).forEach(r=>TOPIC.forEach((re,i)=>{if(re.test(r))seen.add(i)}));
   a=a.filter(x=>{if(!line(x))return true;const t=x[1].toLowerCase();if(said.has(t))return false;const tp=TOPIC.map((re,i)=>re.test(t)?i:-1).filter(i=>i>=0);if(!rep&&tp.some(i=>seen.has(i)))return false;tp.forEach(i=>seen.add(i));return true})}
  return a}
-function enqueue(a){a=tidy(a);if(!a.length)return;if(quiet()){a=a.filter(x=>x[0]==='@do');if(!a.length)return}if(!youIn){a.forEach(x=>x[0]==='@do'&&x[1]());const rep=Date.now()<talkOK;a=a.filter(x=>x[0]==='@txt'||(rep&&KM[x[0]]&&typeof x[1]==='string')).map(x=>x[0]==='@txt'?x:['@txt',{k:x[0],t:x[1]}]);if(!a.length)return}Q.push(...a);if(!qt)drain()}
+const SOLOQ={};
+function enqueue(a){a=tidy(a);if(!a.length)return;{const ln=a.filter(x=>typeof x[0]==='string'&&KM[x[0]]&&typeof x[1]==='string'),sp=new Set(ln.map(x=>x[0]));if(sp.size===1&&Date.now()>=talkOK){const k=[...sp][0],now=Date.now(),log=(SOLOQ[k]=(SOLOQ[k]||[]).filter(t=>now-t<120e3));let room=2-log.length;a=a.filter(x=>{if(!(typeof x[0]==='string'&&KM[x[0]]&&typeof x[1]==='string'))return true;if(room<=0)return false;room--;log.push(now);return true});if(!a.length)return}}if(quiet()){a=a.filter(x=>x[0]==='@do');if(!a.length)return}if(!youIn){a.forEach(x=>x[0]==='@do'&&x[1]());const rep=Date.now()<talkOK;a=a.filter(x=>x[0]==='@txt'||(rep&&KM[x[0]]&&typeof x[1]==='string')).map(x=>x[0]==='@txt'?x:['@txt',{k:x[0],t:x[1]}]);if(!a.length)return}Q.push(...a);if(!qt)drain()}
 function typing(n,n2){const e=$('typing');if(n){e.querySelector('b').textContent=n2&&n2!==n?n+' and '+n2:n;$('tyv').textContent=n2&&n2!==n?'are':'is';e.classList.add('on')}else e.classList.remove('on')}
 const BRB={};
 function drain(){while(Q.length){const q0=Q[0][0];if(q0==='@do'){Q.shift()[1]();continue}if(q0==='@later'){const o=Q.shift()[1],ms=(o.min[0]+Math.random()*(o.min[1]-o.min[0]))*60e3;if(o.k){BRB[o.k]=Date.now()+ms;paintMem()}setTimeout(()=>{if(o.k){delete BRB[o.k];paintMem();if(!present.has(o.k))return}enqueue(o.rest.map(x=>x.slice()))},ms);continue}if(BRB[q0]&&BRB[q0]>Date.now()&&q0!=='@file'&&q0!=='@txt'){Q.shift();continue}if(q0==='@wait'){const w=Q.shift()[1];typing(null);qt=setTimeout(drain,w);return}if(q0!=='@file'&&q0!=='@txt'&&q0!=='nc'&&q0!=='@wait'&&!present.has(q0)){Q.shift();continue}break}if(!Q.length){qt=null;typing(null);return}const[k0,t0]=Q[0],sp=(k0==='@file'||k0==='@txt')?(t0&&t0.k||'kanade'):k0;
@@ -1691,7 +1692,7 @@ function awayReason(k,d){const wd=d.getDay(),m=d.getHours()*60+d.getMinutes(),J=
 const busy=()=>running&&mode==='focus';
 function mention(k){const r=AW[k];if(!r||!MENT[k]||!MENT[k][r]||MD[k]===r)return;const o=CALL.filter(x=>MENT[k][r][x]);if(!o.length)return;MD[k]=r;const s=rnd(o);enqueue([[s,MENT[k][r][s]]])}
 function schedTick(init){const d=NOW();
- P.forEach(({k})=>{let r=S.sched?awayReason(k,d):null;if(!r&&S.sched&&typeof wOut==='function')r=wOut(k,Date.now());if(typeof meetNow==='function'&&meetNow(d))r=null;{const fz=FORCE[k];if(!r&&fz&&fz.until>Date.now())r=fz.why}if(S.solo&&!S.schedBuddy&&S.call[0]===k)r=null;
+ P.forEach(({k})=>{let r=S.sched?awayReason(k,d):null;if(!r&&typeof wOut==='function')r=wOut(k,Date.now());if(typeof meetNow==='function'&&meetNow(d))r=null;{const fz=FORCE[k];if(!r&&fz&&fz.until>Date.now())r=fz.why}if(S.solo&&!S.schedBuddy&&S.call[0]===k)r=null;
   if(r&&AW[k]!==r){if(present.has(k)){const said=(FORCE[k]&&FORCE[k].until>Date.now())||!(LEAVE[k]&&LEAVE[k][r]);if(busy()&&!said)return;AW[k]=r;MD[k]=null;LT[k]=Date.now()-2400e3;
     enqueue([...(said?[]:[[k,LEAVE[k][r]]]),['@do',()=>{if(!present.has(k))return;present.delete(k);sync();paintMem();snd('leave');sysLine(NAME[k]+' left the call');if(CALL.length&&Math.random()<.6)setTimeout(()=>{if(!busy())mention(k)},8000+Math.random()*20000)}]])}
    else{AW[k]=r;MD[k]=null;LT[k]=Date.now()-2400e3;paintMem()}}
@@ -2011,7 +2012,7 @@ $('bk-paste').onclick=()=>{const v=$('bk-text').value.trim();if(v)bkLoad(v)};
 /* keyboard shortcuts */
 document.addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||e.altKey||e.repeat)return;const t=e.target;if(t.closest&&t.closest('input,textarea,select,button,[contenteditable]'))return;if(e.key==='s'||e.key==='S'){$('skip').click()}});
 left=total=S.focus*60;schedTick(true);sync();paintMem();paintCM();paintTasks();paintStats();paintSong();draw();
-S.call.forEach(k=>{if(!AW[k])present.add(k)});sync();paintMem();paintHang();setTimeout(wTick,2500);setInterval(wTick,20e3);
+S.call.forEach(k=>{const why=AW[k]||wOut(k,Date.now())||(FORCE[k]&&FORCE[k].until>Date.now()?FORCE[k].why:null);if(why){AW[k]=why;return}present.add(k)});sync();paintMem();paintHang();setTimeout(wTick,2500);setInterval(wTick,20e3);
 document.querySelectorAll('.cat').forEach(b=>b.onclick=()=>{const on=b.getAttribute('aria-expanded')!=='true';b.setAttribute('aria-expanded',on);const t=$(b.getAttribute('aria-controls'));if(t)t.hidden=!on});
 /* phone layout: drawer like Discord on mobile */
 const isPhone=()=>matchMedia('(max-width:760px)').matches;
